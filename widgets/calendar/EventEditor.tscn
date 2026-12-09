@@ -1,0 +1,86 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://widgets/calendar/EventEditor.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/components/date_picker/DatePicker.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/time_picker/TimePicker.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/color_selector/ColorSelector.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/toggle_switch/ToggleSwitch.tscn" id="5"]
+
+[node name="EventEditor" type="ConfirmationDialog"]
+title = "Add Event"
+visible = false
+exclusive = true
+dialog_hide_on_ok = false
+ok_button_text = "Save Event"
+script = ExtResource("1")
+
+[node name="Form" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(340, 0)
+theme_override_constants/separation = 10
+
+[node name="Fields" type="GridContainer" parent="Form"]
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+
+[node name="TitleLabel" type="Label" parent="Form/Fields"]
+text = "Event title"
+
+[node name="Title" type="LineEdit" parent="Form/Fields"]
+size_flags_horizontal = 3
+
+
+[node name="AllDayLabel" type="Label" parent="Form/Fields"]
+text = "All-day event"
+
+[node name="AllDay" parent="Form/Fields" instance=ExtResource("5")]
+tooltip_text = "All-day event"
+
+[node name="DateLabel" type="Label" parent="Form/Fields"]
+text = "Start date"
+
+[node name="Date" parent="Form/Fields" instance=ExtResource("2")]
+size_flags_horizontal = 3
+
+[node name="EndDateLabel" type="Label" parent="Form/Fields"]
+text = "End date"
+
+[node name="EndDate" parent="Form/Fields" instance=ExtResource("2")]
+size_flags_horizontal = 3
+
+[node name="StartLabel" type="Label" parent="Form/Fields"]
+text = "Start time"
+
+[node name="Start" parent="Form/Fields" instance=ExtResource("3")]
+size_flags_horizontal = 3
+
+[node name="EndLabel" type="Label" parent="Form/Fields"]
+text = "End time"
+
+[node name="End" parent="Form/Fields" instance=ExtResource("3")]
+size_flags_horizontal = 3
+
+[node name="ColorLabel" type="Label" parent="Form/Fields"]
+text = "Event color"
+
+[node name="Color" parent="Form/Fields" instance=ExtResource("4")]
+size_flags_horizontal = 3
+
+
+[node name="DescriptionLabel" type="Label" parent="Form/Fields"]
+text = "Description"
+
+[node name="Description" type="TextEdit" parent="Form/Fields"]
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 68)
+
+[node name="CalendarLabel" type="Label" parent="Form/Fields"]
+text = "Calendar"
+
+[node name="Calendar" type="Label" parent="Form/Fields"]
+size_flags_horizontal = 3
+text = "Local"
+
+[node name="Error" type="Label" parent="Form"]
+theme_override_colors/font_color = Color(1, 0.72, 0.53, 1)
+autowrap_mode = 2

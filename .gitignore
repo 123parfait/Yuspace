@@ -1,0 +1,23 @@
+# Godot cache
+.godot/
+
+# Build outputs
+build/
+exports/
+*.exe
+*.pck
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Personal data
+workspace.json
+calendar_events.json
+
+# System files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/components/date_picker/DatePicker.gd" id="1"]
+
+[ext_resource type="Theme" path="res://assets/themes/PickerPopupTheme.tres" id="2"]
+
+[node name="DatePicker" type="HBoxContainer"]
+script = ExtResource("1")
+
+[node name="Field" type="LineEdit" parent="."]
+size_flags_horizontal = 3
+placeholder_text = "YYYY-MM-DD"
+
+[node name="Open" type="Button" parent="."]
+custom_minimum_size = Vector2(36, 28)
+tooltip_text = "Choose date"
+
+[node name="Calendar" type="PopupPanel" parent="."]
+theme = ExtResource("2")
+
+[node name="Content" type="VBoxContainer" parent="Calendar"]
+theme_override_constants/separation = 6
+
+[node name="Navigation" type="HBoxContainer" parent="Calendar/Content"]
+
+[node name="Previous" type="Button" parent="Calendar/Content/Navigation"]
+custom_minimum_size = Vector2(28, 28)
+tooltip_text = "Previous month"
+text = "‹"
+
+[node name="Month" type="OptionButton" parent="Calendar/Content/Navigation"]
+size_flags_horizontal = 3
+tooltip_text = "Choose month"
+
+[node name="Year" type="SpinBox" parent="Calendar/Content/Navigation"]
+tooltip_text = "Choose year"
+min_value = 1.0
+max_value = 9999.0
+value = 1.0
+
+[node name="Next" type="Button" parent="Calendar/Content/Navigation"]
+custom_minimum_size = Vector2(28, 28)
+tooltip_text = "Next month"
+text = "›"
+
+[node name="Grid" type="GridContainer" parent="Calendar/Content"]
+columns = 7
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+
+[node name="Today" type="Button" parent="Calendar/Content"]
+custom_minimum_size = Vector2(64, 26)
+size_flags_horizontal = 8
+text = "Today"

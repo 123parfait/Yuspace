@@ -1,0 +1,181 @@
+[gd_scene load_steps=6 format=3 uid="uid://wbyimwb7jmvy"]
+
+[ext_resource type="Theme" path="res://assets/themes/DesktopTheme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://app/Main.gd" id="2_script"]
+[ext_resource type="Script" path="res://ui/workspace/WorkspaceGrid.gd" id="3_grid"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/library/WidgetLibrary.tscn" id="4_library"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/settings/WidgetSettings.tscn" id="5_settings"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="WidgetLibrary" parent="." instance=ExtResource("4_library")]
+
+[node name="WidgetSettings" parent="." instance=ExtResource("5_settings")]
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.15, 0.19, 1)
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="MainLayout/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Content" type="HFlowContainer" parent="MainLayout/TopBar/Margin"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+
+[node name="AppTitle" type="Label" parent="MainLayout/TopBar/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"AppTitle"
+text = "AI Desktop"
+
+[node name="Spacer" type="Control" parent="MainLayout/TopBar/Margin/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AddWidgetButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Add Widget"
+
+[node name="EditLayoutButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Edit Layout"
+
+[node name="SnapToGrid" type="CheckButton" parent="MainLayout/TopBar/Margin/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+button_pressed = true
+text = "Snap to Grid"
+
+[node name="SettingsButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Settings"
+
+[node name="SnapToWidgets" type="CheckButton" parent="MainLayout/TopBar/Margin/Content"]
+visible = false
+size_flags_vertical = 4
+button_pressed = true
+text = "Snap to Widgets"
+
+[node name="AlignToGrid" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+visible = false
+size_flags_vertical = 4
+text = "Align to Grid"
+
+[node name="WidgetWorkspace" type="Control" parent="MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="EditGrid" type="Control" parent="MainLayout/WidgetWorkspace"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_grid")
+
+[node name="EmptyState" type="CenterContainer" parent="MainLayout/WidgetWorkspace"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="MainLayout/WidgetWorkspace/EmptyState"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="MainLayout/WidgetWorkspace/EmptyState/Content"]
+layout_mode = 2
+theme_type_variation = &"EmptyTitle"
+text = "Your workspace is empty"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="MainLayout/WidgetWorkspace/EmptyState/Content"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Add widgets to personalize your desktop."
+horizontal_alignment = 1
+
+[node name="AddFirstWidgetButton" type="Button" parent="MainLayout/WidgetWorkspace/EmptyState/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Add your first widget"
+
+[node name="StatusBar" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="MainLayout/StatusBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+
+[node name="Content" type="HBoxContainer" parent="MainLayout/StatusBar/Margin"]
+layout_mode = 2
+
+[node name="VersionLabel" type="Label" parent="MainLayout/StatusBar/Margin/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "v0.1.0"
+
+[node name="WidgetTools" type="HBoxContainer" parent="MainLayout/StatusBar/Margin/Content"]
+visible = false
+size_flags_vertical = 4
+
+[node name="Target" type="OptionButton" parent="MainLayout/StatusBar/Margin/Content/WidgetTools"]
+tooltip_text = "Widget to edit"
+
+[node name="Settings" type="Button" parent="MainLayout/StatusBar/Margin/Content/WidgetTools"]
+text = "Widget Settings"
+
+[node name="Delete" type="Button" parent="MainLayout/StatusBar/Margin/Content/WidgetTools"]
+text = "Remove"
+
+[node name="WidgetCountLabel" type="Label" parent="MainLayout/StatusBar/Margin/Content"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "0 Widgets"
