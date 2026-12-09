@@ -4,6 +4,7 @@
 
 [node name="WidgetSettings" type="ConfirmationDialog"]
 title = "Widget Settings"
+min_size = Vector2i(520, 520)
 size = Vector2i(520, 620)
 dialog_hide_on_ok = false
 script = ExtResource("1")

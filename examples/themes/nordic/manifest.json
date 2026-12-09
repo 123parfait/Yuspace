@@ -1,0 +1,9 @@
+{
+  "id": "nordic",
+  "name": "Nordic",
+  "author": "YUSPACE",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "min_app_version": "0.1.0",
+  "description": "Cool blue-grey surfaces with a soft teal accent."
+}

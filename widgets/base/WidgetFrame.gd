@@ -31,7 +31,7 @@ func _ready() -> void:
 
 
 func default_settings() -> Dictionary:
-	var defaults := {"appearance": {"color": "#303f4f", "opacity": 1.0, "radius": 12}, "content": {}}
+	var defaults := {"appearance": ThemeManager.widget_appearance(widget_type_id), "content": {}}
 	if content.get_child_count() > 0 and content.get_child(0).has_method("default_content_settings"):
 		defaults.content = content.get_child(0).default_content_settings()
 	return defaults

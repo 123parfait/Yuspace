@@ -1,12 +1,11 @@
 extends BaseButton
 
 const TRACK_SIZE := Vector2(44, 24)
-const ACCENT := Color(0.48, 0.64, 0.86)
 
 
 func _draw() -> void:
 	var track := Rect2((size - TRACK_SIZE) / 2, TRACK_SIZE)
-	var fill := ACCENT if button_pressed else Color("#384858")
+	var fill := get_theme_color("accent", "ToggleSwitch") if button_pressed else Color("#384858")
 	var thumb := Color("#f2f6fa")
 	if disabled:
 		fill = fill.darkened(0.35)

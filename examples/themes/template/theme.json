@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "app_background": "#191e26",
+    "dialog_surface": "#222a35",
+    "input_surface": "#2c3643",
+    "border": "#3b4655",
+    "accent": "#9bbfd5",
+    "text": "#f2f3f5",
+    "secondary_text": "#c4ced9"
+  },
+  "font_sizes": {"body": 14, "section": 18, "dialog": 22},
+  "radii": {"dialog": 16, "control": 8},
+  "spacing": {"dialog_padding": 24},
+  "controls": {"hover": "#384656", "pressed": "#273f55", "disabled": "#252d36"},
+  "widget": {"color": "#304d60", "opacity": 1.0, "radius": 16}
+}

@@ -1,0 +1,9 @@
+{
+  "id": "retro",
+  "name": "Retro",
+  "author": "YUSPACE",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "min_app_version": "0.1.0",
+  "description": "Warm brown, deep teal cards and a muted amber accent."
+}

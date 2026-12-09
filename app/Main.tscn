@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://wbyimwb7jmvy"]
+[gd_scene load_steps=8 format=3 uid="uid://wbyimwb7jmvy"]
 
 [ext_resource type="Theme" path="res://assets/themes/DesktopTheme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://app/Main.gd" id="2_script"]
 [ext_resource type="Script" path="res://ui/workspace/WorkspaceGrid.gd" id="3_grid"]
 [ext_resource type="PackedScene" path="res://ui/dialogs/library/WidgetLibrary.tscn" id="4_library"]
 [ext_resource type="PackedScene" path="res://ui/dialogs/settings/WidgetSettings.tscn" id="5_settings"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/global_settings/GlobalSettings.tscn" id="6_global"]
+[ext_resource type="Script" path="res://ui/components/ToolbarIcon.gd" id="7_icon"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -20,6 +22,8 @@ script = ExtResource("2_script")
 
 [node name="WidgetSettings" parent="." instance=ExtResource("5_settings")]
 
+[node name="GlobalSettings" parent="." instance=ExtResource("6_global")]
+
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -28,7 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.12, 0.15, 0.19, 1)
+color = Color(0.0941, 0.1137, 0.1451, 1)
 
 [node name="MainLayout" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -50,53 +54,79 @@ theme_override_constants/margin_right = 24
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="Content" type="HFlowContainer" parent="MainLayout/TopBar/Margin"]
+[node name="Content" type="HBoxContainer" parent="MainLayout/TopBar/Margin"]
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 4
+theme_override_constants/separation = 10
 
 [node name="AppTitle" type="Label" parent="MainLayout/TopBar/Margin/Content"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"AppTitle"
-text = "AI Desktop"
+text = "YUSPACE"
 
 [node name="Spacer" type="Control" parent="MainLayout/TopBar/Margin/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="AddWidgetButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
-text = "Add Widget"
+tooltip_text = "Add Widget"
+theme_type_variation = &"IconButton"
+script = ExtResource("7_icon")
 
 [node name="EditLayoutButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
-text = "Edit Layout"
+tooltip_text = "Edit Layout"
+theme_type_variation = &"IconButton"
+toggle_mode = true
+script = ExtResource("7_icon")
+symbol = 1
 
-[node name="SnapToGrid" type="CheckButton" parent="MainLayout/TopBar/Margin/Content"]
+[node name="SettingsButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Settings"
+theme_type_variation = &"IconButton"
+script = ExtResource("7_icon")
+symbol = 2
+
+[node name="EditToolsScroll" type="ScrollContainer" parent="MainLayout/TopBar/Margin/Content"]
 visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+vertical_scroll_mode = 0
+
+[node name="EditTools" type="HBoxContainer" parent="MainLayout/TopBar/Margin/Content/EditToolsScroll"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SnapToGrid" type="CheckButton" parent="MainLayout/TopBar/Margin/Content/EditToolsScroll/EditTools"]
 layout_mode = 2
 size_flags_vertical = 4
 button_pressed = true
 text = "Snap to Grid"
 
-[node name="SettingsButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
+[node name="SnapToWidgets" type="CheckButton" parent="MainLayout/TopBar/Margin/Content/EditToolsScroll/EditTools"]
 layout_mode = 2
-size_flags_vertical = 4
-text = "Settings"
-
-[node name="SnapToWidgets" type="CheckButton" parent="MainLayout/TopBar/Margin/Content"]
-visible = false
 size_flags_vertical = 4
 button_pressed = true
 text = "Snap to Widgets"
 
-[node name="AlignToGrid" type="Button" parent="MainLayout/TopBar/Margin/Content"]
-visible = false
+[node name="AlignToGrid" type="Button" parent="MainLayout/TopBar/Margin/Content/EditToolsScroll/EditTools"]
+layout_mode = 2
 size_flags_vertical = 4
 text = "Align to Grid"
+
+[node name="DoneEditing" type="Button" parent="MainLayout/TopBar/Margin/Content/EditToolsScroll/EditTools"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Done Editing"
 
 [node name="WidgetWorkspace" type="Control" parent="MainLayout"]
 layout_mode = 2

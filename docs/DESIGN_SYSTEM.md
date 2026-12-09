@@ -1,0 +1,28 @@
+# YUSPACE 设计规范
+
+界面采用低饱和深色表面、清晰层级和可辨识的键盘焦点。组件内容优先，用户保存的卡片外观由实例单独管理。
+
+| 用途 | 颜色 |
+| --- | --- |
+| 应用背景 | #191E26 |
+| 弹窗表面 | #222A35 |
+| 输入表面 | #2C3643 |
+| 边框 | #3B4655 |
+| 强调色 | #9BBFD5 |
+| 主要文字 | #F2F3F5 |
+| 次要文字 | #C4CED9 |
+| 危险操作 | #CD777B |
+
+默认卡片采用低饱和度的 Bento 风格，时钟为 #304D60，日历为 #45485F。未来倒计时或任务、便签、AI 助手的参考颜色分别为 #435A4C、#665744、#584652。
+
+使用 Godot 默认字体。正文 14 px，区域标题 18 px，弹窗标题 22 px。间距采用 4、8、12、16、24、32 px。弹窗和默认 Widget 圆角为 16 px，控件圆角 8 px。弹窗内边距目标为 24 px，常规控件高度约 36–40 px。
+
+## 主题与状态
+
+`assets/themes/DesktopTheme.tres` 是桌面公共主题，主场景将其传递给子控件和弹窗。状态样式覆盖 normal、hover、pressed、focus 和 disabled。焦点使用强调色边框，状态间的内容边距保持一致。CheckBox 保留 8 px 图标间距。
+
+按钮默认使用次要样式。需要强调时将 `theme_type_variation` 设置为 `PrimaryButton`，危险操作使用 `DangerButton`，图标按钮使用 `IconButton`，显式次要按钮使用 `SecondaryButton`。这些名称派生自 Button。标签变体包括 `MutedLabel`、`SectionHeading` 和 `DialogHeading`。
+
+日期和时间弹出面板使用 `PickerPopupTheme.tres` 的紧凑单元样式，并从父主题继承未覆盖的控件样式。其他公共组件位于 `ui/components/`，可直接实例化 DatePicker、TimePicker、ColorSelector 和 ToggleSwitch。组件的读写接口见 README。
+
+实例级外观设置通过 WidgetFrame 自有的 StyleBox 应用，修改前复制共享资源。Windows 原生窗口标题栏由操作系统绘制，其颜色与圆角受系统设置控制。

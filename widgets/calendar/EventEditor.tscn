@@ -7,80 +7,115 @@
 [ext_resource type="PackedScene" path="res://ui/components/toggle_switch/ToggleSwitch.tscn" id="5"]
 
 [node name="EventEditor" type="ConfirmationDialog"]
-title = "Add Event"
-visible = false
+title = "New event"
 exclusive = true
 dialog_hide_on_ok = false
-ok_button_text = "Save Event"
+ok_button_text = "Create Event"
 script = ExtResource("1")
 
-[node name="Form" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(340, 0)
-theme_override_constants/separation = 10
+[node name="Scroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(320, 100)
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="Fields" type="GridContainer" parent="Form"]
-columns = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 8
+[node name="Form" type="VBoxContainer" parent="Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="TitleLabel" type="Label" parent="Form/Fields"]
-text = "Event title"
+[node name="Heading" type="Label" parent="Scroll/Form"]
+theme_type_variation = &"DialogHeading"
+text = "New event"
 
-[node name="Title" type="LineEdit" parent="Form/Fields"]
+[node name="Title" type="LineEdit" parent="Scroll/Form"]
+placeholder_text = "Event title"
+theme_override_font_sizes/font_size = 18
+
+[node name="TitleError" type="Label" parent="Scroll/Form"]
+visible = false
+autowrap_mode = 3
+
+[node name="DateLabel" type="Label" parent="Scroll/Form"]
+text = "Date"
+
+[node name="Date" parent="Scroll/Form" instance=ExtResource("2")]
 size_flags_horizontal = 3
 
+[node name="DateError" type="Label" parent="Scroll/Form"]
+visible = false
+autowrap_mode = 3
 
-[node name="AllDayLabel" type="Label" parent="Form/Fields"]
+[node name="AllDayRow" type="HBoxContainer" parent="Scroll/Form"]
+[node name="Label" type="Label" parent="Scroll/Form/AllDayRow"]
 text = "All-day event"
-
-[node name="AllDay" parent="Form/Fields" instance=ExtResource("5")]
+size_flags_horizontal = 3
+[node name="AllDay" parent="Scroll/Form/AllDayRow" instance=ExtResource("5")]
 tooltip_text = "All-day event"
 
-[node name="DateLabel" type="Label" parent="Form/Fields"]
-text = "Start date"
+[node name="Times" type="HBoxContainer" parent="Scroll/Form"]
+theme_override_constants/separation = 12
 
-[node name="Date" parent="Form/Fields" instance=ExtResource("2")]
+[node name="StartColumn" type="VBoxContainer" parent="Scroll/Form/Times"]
 size_flags_horizontal = 3
-
-[node name="EndDateLabel" type="Label" parent="Form/Fields"]
-text = "End date"
-
-[node name="EndDate" parent="Form/Fields" instance=ExtResource("2")]
-size_flags_horizontal = 3
-
-[node name="StartLabel" type="Label" parent="Form/Fields"]
+[node name="Label" type="Label" parent="Scroll/Form/Times/StartColumn"]
 text = "Start time"
-
-[node name="Start" parent="Form/Fields" instance=ExtResource("3")]
+[node name="Start" parent="Scroll/Form/Times/StartColumn" instance=ExtResource("3")]
 size_flags_horizontal = 3
 
-[node name="EndLabel" type="Label" parent="Form/Fields"]
+[node name="EndColumn" type="VBoxContainer" parent="Scroll/Form/Times"]
+size_flags_horizontal = 3
+[node name="Label" type="Label" parent="Scroll/Form/Times/EndColumn"]
 text = "End time"
-
-[node name="End" parent="Form/Fields" instance=ExtResource("3")]
+[node name="End" parent="Scroll/Form/Times/EndColumn" instance=ExtResource("3")]
 size_flags_horizontal = 3
 
-[node name="ColorLabel" type="Label" parent="Form/Fields"]
+[node name="TimeError" type="Label" parent="Scroll/Form"]
+visible = false
+autowrap_mode = 3
+
+[node name="More" type="Button" parent="Scroll/Form"]
+text = "More options"
+alignment = 0
+toggle_mode = true
+
+[node name="Advanced" type="VBoxContainer" parent="Scroll/Form"]
+visible = false
+theme_override_constants/separation = 8
+
+[node name="MultiRow" type="HBoxContainer" parent="Scroll/Form/Advanced"]
+[node name="Label" type="Label" parent="Scroll/Form/Advanced/MultiRow"]
+text = "Multi-day event"
+size_flags_horizontal = 3
+[node name="MultiDay" parent="Scroll/Form/Advanced/MultiRow" instance=ExtResource("5")]
+tooltip_text = "Multi-day event"
+
+[node name="EndDateGroup" type="VBoxContainer" parent="Scroll/Form/Advanced"]
+theme_override_constants/separation = 4
+[node name="Label" type="Label" parent="Scroll/Form/Advanced/EndDateGroup"]
+text = "End date"
+[node name="EndDate" parent="Scroll/Form/Advanced/EndDateGroup" instance=ExtResource("2")]
+size_flags_horizontal = 3
+[node name="Error" type="Label" parent="Scroll/Form/Advanced/EndDateGroup"]
+visible = false
+autowrap_mode = 3
+
+[node name="ColorLabel" type="Label" parent="Scroll/Form/Advanced"]
 text = "Event color"
-
-[node name="Color" parent="Form/Fields" instance=ExtResource("4")]
+[node name="Color" parent="Scroll/Form/Advanced" instance=ExtResource("4")]
 size_flags_horizontal = 3
-
-
-[node name="DescriptionLabel" type="Label" parent="Form/Fields"]
+[node name="DescriptionLabel" type="Label" parent="Scroll/Form/Advanced"]
 text = "Description"
-
-[node name="Description" type="TextEdit" parent="Form/Fields"]
-size_flags_horizontal = 3
+[node name="Description" type="TextEdit" parent="Scroll/Form/Advanced"]
 custom_minimum_size = Vector2(0, 68)
+placeholder_text = "Add a description"
+[node name="Calendar" type="Label" parent="Scroll/Form/Advanced"]
+text = "Calendar   Local"
+theme_type_variation = &"MutedLabel"
 
-[node name="CalendarLabel" type="Label" parent="Form/Fields"]
-text = "Calendar"
+[node name="Error" type="Label" parent="Scroll/Form"]
+visible = false
+autowrap_mode = 3
 
-[node name="Calendar" type="Label" parent="Form/Fields"]
-size_flags_horizontal = 3
-text = "Local"
-
-[node name="Error" type="Label" parent="Form"]
-theme_override_colors/font_color = Color(1, 0.72, 0.53, 1)
-autowrap_mode = 2
+[node name="ConfirmSingleDay" type="ConfirmationDialog" parent="."]
+title = "Change date range?"
+dialog_text = "Changing to a single-day event will set the end date to the start date."
+ok_button_text = "Use start date"

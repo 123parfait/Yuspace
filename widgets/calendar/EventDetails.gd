@@ -7,6 +7,7 @@ var event_id := ""
 
 
 func _ready() -> void:
+	confirmation.get_ok_button().theme_type_variation = &"DangerButton"
 	add_button("Edit Event", true, "edit")
 	add_button("Delete Event", true, "delete")
 	custom_action.connect(_on_action)

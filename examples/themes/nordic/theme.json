@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "app_background": "#1b2733",
+    "dialog_surface": "#303f4d",
+    "input_surface": "#435767",
+    "border": "#647d89",
+    "accent": "#8fcbc3",
+    "text": "#f0f5f2",
+    "secondary_text": "#b2c6c6"
+  },
+  "controls": {
+    "hover": "#597182",
+    "pressed": "#365c61",
+    "disabled": "#344550"
+  },
+  "widget": {"color": "#36505a", "opacity": 1.0, "radius": 12}
+}

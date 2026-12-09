@@ -16,20 +16,27 @@ var layout_manager = LAYOUT_MANAGER.new()
 @onready var count_label: Label = $MainLayout/StatusBar/Margin/Content/WidgetCountLabel
 @onready var edit_button: Button = $MainLayout/TopBar/Margin/Content/EditLayoutButton
 @onready var grid: Control = $MainLayout/WidgetWorkspace/EditGrid
-@onready var snap_toggle: CheckButton = $MainLayout/TopBar/Margin/Content/SnapToGrid
+@onready var edit_tools_scroll: ScrollContainer = $MainLayout/TopBar/Margin/Content/EditToolsScroll
+@onready var edit_tools: HBoxContainer = edit_tools_scroll.get_node("EditTools")
+@onready var snap_toggle: CheckButton = edit_tools.get_node("SnapToGrid")
 @onready var library = $WidgetLibrary
 @onready var settings_dialog = $WidgetSettings
-@onready var magnets: CheckButton = $MainLayout/TopBar/Margin/Content/SnapToWidgets
-@onready var align_button: Button = $MainLayout/TopBar/Margin/Content/AlignToGrid
+@onready var magnets: CheckButton = edit_tools.get_node("SnapToWidgets")
+@onready var align_button: Button = edit_tools.get_node("AlignToGrid")
 @onready var tools_bar: HBoxContainer = $MainLayout/StatusBar/Margin/Content/WidgetTools
 @onready var targets: OptionButton = tools_bar.get_node("Target")
 
 
 func _ready() -> void:
+	get_window().title = "YUSPACE"
+	ThemeManager.theme_changed.connect(_apply_theme)
+	_apply_theme()
 	add_button.pressed.connect(library.open_library)
+	$MainLayout/TopBar/Margin/Content/SettingsButton.pressed.connect($GlobalSettings.open_settings)
 	first_button.pressed.connect(library.open_library)
 	library.widget_requested.connect(_add_widget)
 	edit_button.pressed.connect(_toggle_editing)
+	edit_tools.get_node("DoneEditing").pressed.connect(_toggle_editing)
 	snap_toggle.toggled.connect(_set_snap_enabled)
 	settings_dialog.settings_applied.connect(_save_layout)
 	magnets.toggled.connect(_toggle_magnets)
@@ -47,9 +54,18 @@ func _ready() -> void:
 	restoring = false
 
 
+func _apply_theme() -> void:
+	theme = ThemeManager.current_theme
+	$Background.color = Color(ThemeManager.values.colors.app_background)
+	for child in workspace.get_children():
+		if child.is_in_group("widgets"):
+			child.apply_settings(child.widget_settings)
+
+
 func _add_widget(type_id: String) -> void:
 	var entry: Dictionary = REGISTRY.find(type_id)
 	if entry.is_empty() or not entry.available or entry.scene == null:
+		library.show_message("This widget is not available.")
 		return
 	var widget_size: Vector2 = entry.default_size.max(entry.min_size)
 	var placement := _find_widget_position(widget_size)
@@ -61,6 +77,7 @@ func _add_widget(type_id: String) -> void:
 	library.show_message(" ")
 	_update_workspace()
 	_save_layout()
+	library.hide()
 
 
 func _create_widget(entry: Dictionary, id: int, placement: Vector2, widget_size: Vector2, settings: Dictionary) -> void:
@@ -164,11 +181,10 @@ func _align_all() -> void:
 
 func _toggle_editing() -> void:
 	editing = not editing
-	edit_button.text = "Done Editing" if editing else "Edit Layout"
+	edit_button.button_pressed = editing
 	grid.visible = editing
-	snap_toggle.visible = editing
-	magnets.visible = editing
-	align_button.visible = editing
+	edit_tools_scroll.visible = editing
+	$MainLayout/TopBar/Margin/Content/Spacer.size_flags_horizontal = 0 if editing else Control.SIZE_EXPAND_FILL
 	tools_bar.visible = editing and targets.item_count > 0
 	for child in workspace.get_children():
 		if child.is_in_group("widgets"):
@@ -238,6 +254,7 @@ func _restore_layout(layout: Dictionary) -> void:
 func _restore_window(saved: Dictionary) -> void:
 	var wanted_size := Vector2i(int(saved.size.x), int(saved.size.y))
 	var wanted_pos := Vector2i(int(saved.position.x), int(saved.position.y))
+	var window := get_window()
 	var screens := DisplayServer.get_screen_count()
 	if screens > 0:
 		var area := DisplayServer.screen_get_usable_rect(0)
@@ -248,8 +265,15 @@ func _restore_window(saved: Dictionary) -> void:
 				area = candidate
 				break
 		if area.size.x > 0 and area.size.y > 0:
-			wanted_size = wanted_size.clamp(Vector2i(400, 300).min(area.size), area.size)
-			wanted_pos = wanted_pos.clamp(area.position, area.end - wanted_size)
-	var window := get_window()
+			# Saved positions and sizes describe the client area. Include the
+			# native title bar and borders when fitting it to the work area.
+			var decoration_offset := window.position - window.get_position_with_decorations()
+			var decoration_size := (window.get_size_with_decorations() - window.size).max(Vector2i.ZERO)
+			decoration_offset = decoration_offset.clamp(Vector2i.ZERO, decoration_size)
+			var available := (area.size - decoration_size).max(Vector2i.ONE)
+			wanted_size = wanted_size.clamp(Vector2i(400, 300).min(available), available)
+			var min_position := area.position + decoration_offset
+			var max_position := area.end - wanted_size - decoration_size + decoration_offset
+			wanted_pos = wanted_pos.clamp(min_position, max_position)
 	window.size = wanted_size
 	window.position = wanted_pos

@@ -4,35 +4,46 @@
 
 [node name="WidgetLibrary" type="AcceptDialog"]
 title = "Widget Library"
-size = Vector2i(560, 420)
+size = Vector2i(800, 620)
+ok_button_text = "Close"
 script = ExtResource("1")
 
-[node name="Margin" type="MarginContainer" parent="."]
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 548.0
-offset_bottom = 360.0
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+[node name="Content" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(250, 220)
+theme_override_constants/separation = 8
 
-[node name="Content" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="Margin/Content"]
-layout_mode = 2
-theme_type_variation = &"AppTitle"
+[node name="Title" type="Label" parent="Content"]
+theme_type_variation = &"DialogHeading"
 text = "Widget Library"
 
-[node name="Rows" type="VBoxContainer" parent="Margin/Content"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 12
+[node name="Subtitle" type="Label" parent="Content"]
+theme_type_variation = &"MutedLabel"
+text = "Choose widgets for your workspace."
+autowrap_mode = 3
 
-[node name="Message" type="Label" parent="Margin/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.72, 0.53, 1)
-text = " "
-autowrap_mode = 2
+[node name="Search" type="LineEdit" parent="Content"]
+placeholder_text = "Search widgets"
+clear_button_enabled = true
+
+[node name="Categories" type="HFlowContainer" parent="Content"]
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+
+[node name="Scroll" type="ScrollContainer" parent="Content"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 3
+
+[node name="Cards" type="GridContainer" parent="Content/Scroll"]
+columns = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Empty" type="Label" parent="Content"]
+visible = false
+text = "No widgets match your search."
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Content"]
+visible = false
+autowrap_mode = 3

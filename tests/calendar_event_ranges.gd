@@ -87,11 +87,21 @@ func select_date(widget, date: String) -> void:
 func open_new(title: String, start_day: String, end_day: String) -> void:
 	await click(calendar.agenda.get_node("Heading/AddEvent"))
 	assert(editor.visible and not editor.all_day.button_pressed)
+	assert(editor.gui_get_focus_owner() == editor.title_input)
 	assert(editor.date_input.get_date() == Time.get_date_string_from_unix_time(calendar.selected_day))
 	assert(editor.date_input.get_date() == editor.end_date_input.get_date())
 	editor.title_input.text = title
 	await type_text(editor.date_input.field, start_day)
-	await type_text(editor.end_date_input.field, end_day)
+	if start_day != end_day:
+		await enable_multi()
+		await type_text(editor.end_date_input.field, end_day)
+
+
+func enable_multi() -> void:
+	if not editor.more.button_pressed:
+		await click(editor.more)
+	if not editor.multi_day.button_pressed:
+		await click(editor.multi_day)
 
 
 func open_details() -> void:
@@ -115,6 +125,7 @@ func picker_cell(picker, date: String) -> Button:
 
 func exercise_picker() -> void:
 	await click(calendar.agenda.get_node("Heading/AddEvent"))
+	await enable_multi()
 	var start = editor.date_input
 	var end = editor.end_date_input
 	await click(start.opener)
@@ -165,6 +176,46 @@ func exercise_picker() -> void:
 func exercise_picker_edges() -> void:
 	await check_picker_edges(load("res://ui/components/date_picker/DatePicker.tscn"), "Content/Today")
 	await check_picker_edges(load("res://ui/components/time_picker/TimePicker.tscn"), "Content/Actions/Done")
+
+
+func exercise_editor_small() -> void:
+	root.size = Vector2i(440, 360)
+	var container := Control.new()
+	root.add_child(container)
+	var small = load("res://widgets/calendar/EventEditor.tscn").instantiate()
+	container.add_child(small)
+	await settle()
+	small.open_for(date_value("2028-02-28"))
+	await settle()
+	assert(small.visible and small.size.y <= 360 and small.gui_get_focus_owner() == small.title_input)
+	assert(Rect2(Vector2.ZERO, Vector2(small.size)).encloses(small.get_ok_button().get_global_rect()))
+	assert(Rect2(Vector2.ZERO, Vector2(small.size)).encloses(small.get_cancel_button().get_global_rect()))
+	send_key(small, KEY_TAB)
+	await settle()
+	assert(small.gui_get_focus_owner() == small.date_input.field)
+	send_key(small, KEY_ENTER)
+	await settle()
+	assert(small.visible)
+	# Enter while editing a time must not submit the form.
+	small.start_input.field.grab_focus()
+	send_key(small, KEY_ENTER)
+	await settle()
+	assert(small.visible)
+	small.get_node("Scroll").ensure_control_visible(small.more)
+	await settle()
+	await click(small.more)
+	assert(small.advanced.visible and small.size.y <= 360)
+	assert(Rect2(Vector2.ZERO, Vector2(small.size)).encloses(small.get_ok_button().get_global_rect()))
+	small.get_node("Scroll").ensure_control_visible(small.description)
+	await settle()
+	small.description.grab_focus()
+	send_key(small, KEY_ENTER, 13)
+	await settle()
+	assert(small.visible and small.description.text.contains("\n"))
+	await click(small.get_cancel_button())
+	container.queue_free()
+	root.size = Vector2i(1100, 720)
+	await settle()
 
 
 func check_picker_edges(scene: PackedScene, last_control: NodePath) -> void:
@@ -223,8 +274,7 @@ func exercise_time_picker() -> void:
 
 	await click(start.opener)
 	await click(start.hours.get_child(14))
-	var title_label: Label = editor.get_node("Form/Fields/TitleLabel")
-	var outside: Vector2 = title_label.get_screen_transform() * (title_label.size / 2)
+	var outside := Vector2(editor.position) + Vector2(8, editor.size.y / 2.0)
 	assert(not Rect2(Vector2(start.panel.position), Vector2(start.panel.size)).has_point(outside))
 	await click_at(root, outside, true)
 	assert(not start.panel.visible and start.get_time() == "09:37" and changes == ["09:37"])
@@ -251,7 +301,7 @@ func exercise_time_picker() -> void:
 	assert(editor.visible and not start.panel.visible and changes == ["09:37", "10:19"])
 	assert(start.get_time() == "10:19" and end.get_time() == "10:00")
 	await click(editor.get_ok_button())
-	assert(editor.visible and editor.message.text.contains("later than the start"))
+	assert(editor.visible and editor.form.get_node("TimeError").text.contains("later than the start"))
 	assert(editor.date_input.get_date() == editor.end_date_input.get_date())
 
 	for bad in ["24:00", "12:60", "9:3", "-1:00"]:
@@ -347,7 +397,8 @@ func run() -> void:
 		var overnight: Dictionary = store.events_for_day(date_value("2027-12-31"))[1]
 		assert(overnight.start_datetime == "2027-12-31T23:59:00" and overnight.end_datetime == "2028-01-01T02:03:00")
 		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(filename))
-		assert(saved.schema_version == 1 and saved.events.size() == 4)
+		assert(titles("2028-02-28") == ["Meeting"])
+		assert(saved.schema_version == 1 and saved.events.size() == 5)
 	else:
 		quit(1)
 		return
@@ -360,14 +411,16 @@ func exercise() -> void:
 	root.size = Vector2i(1100, 720)
 	await exercise_form_controls()
 	await exercise_picker_edges()
+	await exercise_editor_small()
 	var main = load("res://app/Main.tscn").instantiate()
 	root.add_child(main)
 	await settle()
 	await click(main.first_button)
-	var add = main.library.rows.get_child(1).get_child(2)
-	await click(add)
-	await click(add)
-	await click(main.library.get_ok_button())
+	await click(main.library.rows.get_node("calendar/Margin/Content/Add"))
+	assert(not main.library.visible)
+	await click(main.add_button)
+	await click(main.library.rows.get_node("calendar/Margin/Content/Add"))
+	assert(not main.library.visible)
 	var frames := get_nodes_in_group("widgets")
 	assert(frames.size() == 2)
 	# Give Agenda enough height for two rows.
@@ -383,14 +436,30 @@ func exercise() -> void:
 	await exercise_time_picker()
 
 	await open_new("Overnight", "2027-12-31", "2027-12-31")
+	assert(not editor.more.button_pressed)
+	await enable_multi()
+	await click(editor.end_date_input.opener)
+	await click(picker_cell(editor.end_date_input, "2028-01-01"))
+	await click(editor.more)
+	assert(not editor.advanced.visible and editor.more.text.contains("configured"))
+	await click(editor.more)
+	assert(editor.end_date_input.get_date() == "2028-01-01")
+	await click(editor.multi_day)
+	assert(editor.confirm_single.visible and editor.multi_day.button_pressed)
+	await click(editor.confirm_single.get_cancel_button())
+	assert(editor.multi_day.button_pressed and editor.end_date_input.get_date() == "2028-01-01")
+	await click(editor.multi_day)
+	await click(editor.confirm_single.get_ok_button())
+	assert(not editor.multi_day.button_pressed and editor.end_date_input.get_date() == "2027-12-31")
+	await click(editor.multi_day)
 	await click(editor.end_date_input.opener)
 	await click(picker_cell(editor.end_date_input, "2028-01-01"))
 	await type_text(editor.start_input.field, "23:59")
 	await type_text(editor.end_input.field, "01:37")
 	await click(editor.all_day)
-	assert(not editor.start_input.visible and not editor.end_input.visible)
+	assert(not editor.start_input.is_visible_in_tree() and not editor.end_input.is_visible_in_tree())
 	await click(editor.all_day)
-	assert(editor.start_input.visible and editor.end_input.visible)
+	assert(editor.start_input.is_visible_in_tree() and editor.end_input.is_visible_in_tree())
 	assert(editor.start_input.get_time() == "23:59" and editor.end_input.get_time() == "01:37")
 	await click(editor.get_ok_button())
 	assert(not editor.visible and titles("2028-01-01") == ["Overnight"])
@@ -407,11 +476,17 @@ func exercise() -> void:
 	assert(not editor.visible and titles("2028-01-01") == ["Overnight"])
 
 	await open_new("Holiday", "2027-12-30", "2027-12-30")
+	await enable_multi()
+	editor.description.text = "Winter break"
 	assert(editor.colors.get_color() == Color("#79add2") and editor.colors.get_child(0).button_pressed)
 	await click(editor.colors.get_child(1))
 	send_key(editor, KEY_RIGHT)
 	send_key(editor, KEY_ENTER)
 	assert(editor.colors.get_color() == Color("#a599d8") and editor.colors.get_child(2).has_focus())
+	await click(editor.more)
+	assert(editor.more.text.contains("configured") and not editor.advanced.visible)
+	await click(editor.more)
+	assert(editor.description.text == "Winter break" and editor.colors.get_color() == Color("#a599d8"))
 	await click(editor.all_day)
 	await click(editor.end_date_input.opener)
 	await click(picker_cell(editor.end_date_input, "2028-01-01"))
@@ -426,6 +501,7 @@ func exercise() -> void:
 	assert(details.get_node("Info/When").text == "2027-12-30 – 2028-01-01   All day")
 	await click(action("Edit Event"))
 	assert(editor.all_day.button_pressed and editor.date_input.get_date() == "2027-12-30" and editor.end_date_input.get_date() == "2028-01-01")
+	assert(editor.more.button_pressed and editor.description.text == "Winter break")
 	assert(editor.colors.get_color() == Color("#a599d8") and editor.colors.get_child(2).button_pressed)
 	var saved_form := FileAccess.get_file_as_string(filename)
 	await click(editor.colors.get_child(3))
@@ -451,19 +527,24 @@ func exercise() -> void:
 	await click(editor.get_ok_button())
 	assert(titles("2028-01-02") == ["Midnight"] and titles("2028-01-03").is_empty())
 
+	await open_new("Meeting", "2028-02-28", "2028-02-28")
+	assert(not editor.more.button_pressed and editor.get_ok_button().text == "Create Event")
+	await click(editor.get_ok_button())
+	assert(not editor.visible and titles("2028-02-28") == ["Meeting"])
+
 	await open_new("Leap", "2027-02-29", "2028-02-29")
 	assert(editor.date_input.get_date().is_empty() and editor.date_input.field.text == "2027-02-29")
 	await click(editor.get_ok_button())
-	assert(editor.visible and not editor.message.text.is_empty())
+	assert(editor.visible and editor.form.get_node("DateError").visible)
 	await type_text(editor.date_input.field, "2028-02-29")
 	for bad_end in ["25:00", "08:59", "09:00"]:
 		await type_text(editor.end_input.field, bad_end)
 		await click(editor.get_ok_button())
-		assert(editor.visible and not editor.message.text.is_empty())
+		assert(editor.visible and editor.form.get_node("TimeError").visible)
 	await click(editor.all_day)
 	await type_text(editor.end_date_input.field, "2028-02-28")
 	await click(editor.get_ok_button())
-	assert(editor.visible and not editor.message.text.is_empty())
+	assert(editor.visible and editor.form.get_node("Advanced/EndDateGroup/Error").visible)
 	await type_text(editor.end_date_input.field, "2028-02-29")
 	var temporary := ProjectSettings.globalize_path(filename + ".tmp")
 	var before := FileAccess.get_file_as_string(filename)
@@ -482,6 +563,7 @@ func exercise() -> void:
 	await open_details()
 	await click(action("Edit Event"))
 	assert(editor.colors.get_color() == Color("#4c8291") and editor.colors.get_child(4).button_pressed)
+	await enable_multi()
 	await click(editor.all_day)
 	await type_text(editor.end_date_input.field, "2027-12-22")
 	await click(editor.get_ok_button())

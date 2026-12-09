@@ -1,0 +1,9 @@
+{
+  "id": "my-theme",
+  "name": "My Theme",
+  "author": "Your name",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "min_app_version": "0.1.0",
+  "description": "A personal YUSPACE theme."
+}
