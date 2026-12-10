@@ -23,6 +23,8 @@
 
 按钮默认使用次要样式。需要强调时将 `theme_type_variation` 设置为 `PrimaryButton`，危险操作使用 `DangerButton`，图标按钮使用 `IconButton`，显式次要按钮使用 `SecondaryButton`。这些名称派生自 Button。标签变体包括 `MutedLabel`、`SectionHeading` 和 `DialogHeading`。
 
-日期和时间弹出面板使用 `PickerPopupTheme.tres` 的紧凑单元样式，并从父主题继承未覆盖的控件样式。其他公共组件位于 `ui/components/`，可直接实例化 DatePicker、TimePicker、ColorSelector 和 ToggleSwitch。组件的读写接口见 README。
+日期和时间弹出面板保留 `PickerPopupTheme.tres` 的紧凑几何样式，并由 ThemeManager 结合当前主题生成独立样式。其他公共组件位于 `ui/components/`，可直接实例化 DatePicker、TimePicker、ColorSelector 和 ToggleSwitch。组件的读写接口见 README。
 
 实例级外观设置通过 WidgetFrame 自有的 StyleBox 应用，修改前复制共享资源。Windows 原生窗口标题栏由操作系统绘制，其颜色与圆角受系统设置控制。
+
+Widget 前景按主题通用值、组件专属值和实例覆盖解析；前景在实际背景上的对比度不足时，渲染时选择可读的深色或浅色，不更改用户保存的背景。普通文字以 4.5:1 为目标，视觉边框以 3:1 为目标。自定义日程颜色属于用户数据，不随主题改变。

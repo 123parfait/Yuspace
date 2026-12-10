@@ -1,0 +1,38 @@
+{
+  "colors": {
+    "app_background": "#E7DFD0",
+    "dialog_surface": "#F4EBDD",
+    "input_surface": "#E3D7C4",
+    "border": "#A69A83",
+    "accent": "#C8A66A",
+    "text": "#343C35",
+    "secondary_text": "#535E53"
+  },
+  "controls": {
+    "hover": "#E5D5B9",
+    "pressed": "#D4C09E",
+    "disabled": "#DDD6C9"
+  },
+  "widget": {
+    "color": "#395D65",
+    "opacity": 1.0,
+    "radius": 16,
+    "text": "#FFF6E8",
+    "secondary_text": "#EADFCF",
+    "accent": "#D8B77D"
+  },
+  "widgets": {
+    "date_time": {
+      "color": "#395D65",
+      "text": "#FFF6E8",
+      "secondary_text": "#EADFCF",
+      "accent": "#D8B77D"
+    },
+    "calendar": {
+      "color": "#71677C",
+      "text": "#FFF6E8",
+      "secondary_text": "#FFF0DB",
+      "accent": "#E1BE88"
+    }
+  }
+}

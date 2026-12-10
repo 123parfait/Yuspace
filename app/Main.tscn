@@ -24,6 +24,12 @@ script = ExtResource("2_script")
 
 [node name="GlobalSettings" parent="." instance=ExtResource("6_global")]
 
+[node name="ConfirmNoteRemoval" type="ConfirmationDialog" parent="."]
+transparent_bg = true
+title = "Remove note widget?"
+dialog_text = "The note file will be kept in your user notes folder."
+ok_button_text = "Remove Widget"
+
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/dialogs/library/WidgetLibrary.gd" id="1"]
 
 [node name="WidgetLibrary" type="AcceptDialog"]
+transparent_bg = true
 title = "Widget Library"
 size = Vector2i(800, 620)
 ok_button_text = "Close"

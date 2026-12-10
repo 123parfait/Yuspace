@@ -21,6 +21,17 @@ func default_content_settings() -> Dictionary:
 	return {"use_24_hour": true, "show_seconds": true, "show_date": true, "show_progress": true, "font_size": 34}
 
 
+func apply_widget_appearance(primary: Color, secondary: Color, accent: Color, background: Color) -> void:
+	for label in [time_label, date_label]:
+		label.add_theme_color_override("font_color", primary)
+	for label in [month_label, progress_label]:
+		label.add_theme_color_override("font_color", secondary)
+	for pair in [["background", primary.lerp(background, 0.7)], ["fill", accent]]:
+		var style := progress_bar.get_theme_stylebox(pair[0]).duplicate() as StyleBoxFlat
+		style.bg_color = pair[1]
+		progress_bar.add_theme_stylebox_override(pair[0], style)
+
+
 func content_settings_fields() -> Array:
 	return [
 		{"key": "use_24_hour", "label": "24-hour time", "type": "bool"},

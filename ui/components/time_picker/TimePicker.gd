@@ -16,6 +16,8 @@ var _draft_hour: int
 
 
 func _ready() -> void:
+	ThemeManager.theme_changed.connect(_apply_picker_theme)
+	_apply_picker_theme()
 	field.text = _selected
 	field.text_changed.connect(_on_text_changed)
 	opener.pressed.connect(_open_panel)
@@ -29,6 +31,10 @@ func _ready() -> void:
 	$Panel/Content/Actions/Now.pressed.connect(func(): _load_draft(Time.get_time_string_from_system().left(5)))
 	$Panel/Content/Actions/Cancel.pressed.connect(_close_panel)
 	done.pressed.connect(_confirm)
+
+
+func _apply_picker_theme() -> void:
+	panel.theme = ThemeManager.picker_theme()
 
 
 func _add_choice(grid: GridContainer, value: int, choose: Callable) -> void:

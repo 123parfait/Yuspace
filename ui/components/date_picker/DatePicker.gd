@@ -18,6 +18,8 @@ var _first_day: int
 
 
 func _ready() -> void:
+	ThemeManager.theme_changed.connect(_apply_picker_theme)
+	_apply_picker_theme()
 	field.text = _selected
 	field.text_changed.connect(_on_text_changed)
 	opener.draw.connect(_draw_icon)
@@ -33,7 +35,7 @@ func _ready() -> void:
 		var label := Label.new()
 		label.text = weekday
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.modulate = Color(0.72, 0.79, 0.86)
+		label.theme_type_variation = &"MutedLabel"
 		grid.add_child(label)
 	for index in 42:
 		var cell := Button.new()
@@ -130,11 +132,22 @@ func _render() -> void:
 		cell.disabled = not CalendarDate.is_valid(day)
 		cell.tooltip_text = day + (" (Today)" if day == today else "")
 		cell.set_pressed_no_signal(day == _selected)
-		var ink := Color("#e6edf4") if int(day.substr(5, 2)) == m else Color("#92a1b2")
+		var ink := Color(ThemeManager.values.colors.text if int(day.substr(5, 2)) == m else ThemeManager.values.colors.secondary_text)
 		if day == today:
-			ink = Color("#8ae0d0")
+			var today_style := panel.theme.get_stylebox("normal", "Button").duplicate() as StyleBoxFlat
+			today_style.border_color = ThemeManager.readable_color(Color(ThemeManager.values.colors.accent), today_style.bg_color, 3.0)
+			today_style.set_border_width_all(1)
+			cell.add_theme_stylebox_override("normal", today_style)
+		else:
+			cell.remove_theme_stylebox_override("normal")
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			cell.add_theme_color_override(state, ink)
+
+
+func _apply_picker_theme() -> void:
+	panel.theme = ThemeManager.picker_theme()
+	if panel.visible:
+		_render()
 
 
 func _focus_date(day: int) -> void:

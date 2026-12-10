@@ -4,7 +4,7 @@ signal widget_requested(type_id: String)
 
 const REGISTRY = preload("res://core/WidgetRegistry.gd")
 const CARD = preload("res://ui/dialogs/library/WidgetCard.tscn")
-const CARD_WIDTH := 210
+const CARD_WIDTH := 250
 const CARD_GAP := 12
 var category := "All"
 var card_entries: Array[Dictionary] = []
@@ -33,7 +33,22 @@ func _ready() -> void:
 		_add_entry(entry)
 	search.text_changed.connect(func(_query): _filter())
 	$Content/Scroll.resized.connect(_fit_columns)
+	ThemeManager.theme_changed.connect(_queue_focus_colors)
+	_queue_focus_colors()
 	_fit_columns()
+
+
+func _queue_focus_colors() -> void:
+	_update_focus_colors.call_deferred()
+
+
+func _update_focus_colors() -> void:
+	var color := Color(ThemeManager.values.colors.text)
+	get_ok_button().add_theme_color_override("font_focus_color", color)
+	for button in categories.get_children():
+		button.add_theme_color_override("font_focus_color", color)
+	for item in card_entries:
+		item.card.get_node("Margin/Content/Add").add_theme_color_override("font_focus_color", color)
 
 
 func _add_entry(entry: Dictionary) -> void:

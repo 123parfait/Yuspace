@@ -4,8 +4,9 @@ extends PanelContainer
 
 const CalendarDate = preload("res://core/CalendarDate.gd")
 const MONTHS := CalendarDate.MONTHS
-const DIM_COLOR := Color(0.55, 0.61, 0.67, 1)
-const TEXT_COLOR := Color(0.9, 0.93, 0.96, 1)
+var dim_color := Color.WHITE
+var text_color := Color.WHITE
+var accent_color := Color.WHITE
 
 var displayed_year: int
 var displayed_month: int
@@ -40,6 +41,17 @@ func _ready() -> void:
 
 func _fit_agenda() -> void:
 	agenda.visible = size.y >= 352
+
+
+func apply_widget_appearance(primary: Color, secondary: Color, accent: Color, background: Color) -> void:
+	text_color = primary
+	dim_color = secondary
+	accent_color = accent
+	today_style.bg_color = background.lerp(accent, 0.3)
+	for label in $Margin/Content/Weekdays.get_children():
+		label.add_theme_color_override("font_color", secondary)
+	if displayed_year > 0:
+		_render_calendar()
 
 
 func _select_cell(index: int) -> void:
@@ -84,10 +96,16 @@ func _render_calendar() -> void:
 		var date := Time.get_date_dict_from_unix_time(day)
 		var cell: Button = days.get_child(i)
 		cell.text = str(date.day)
-		cell.add_theme_color_override("font_color", TEXT_COLOR if date.month == displayed_month else DIM_COLOR)
+		var ink := text_color if date.month == displayed_month else dim_color
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			cell.add_theme_color_override(key, ink)
 		for state in ["normal", "hover", "pressed"]:
 			cell.add_theme_stylebox_override(state, today_style if day == last_today else empty_style)
 		cell.get_node("Selection").visible = day == selected_day
+		var selection := cell.get_node("Selection") as Panel
+		var border := selection.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		border.border_color = accent_color
+		selection.add_theme_stylebox_override("panel", border)
 		cell.get_node("Dot").visible = not CalendarEvents.events_for_day(day).is_empty()
 	_render_agenda()
 

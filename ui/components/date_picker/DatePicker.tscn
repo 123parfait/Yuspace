@@ -16,6 +16,7 @@ custom_minimum_size = Vector2(36, 28)
 tooltip_text = "Choose date"
 
 [node name="Calendar" type="PopupPanel" parent="."]
+transparent_bg = true
 theme = ExtResource("2")
 
 [node name="Content" type="VBoxContainer" parent="Calendar"]

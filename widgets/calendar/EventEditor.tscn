@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/components/toggle_switch/ToggleSwitch.tscn" id="5"]
 
 [node name="EventEditor" type="ConfirmationDialog"]
+transparent_bg = true
 title = "New event"
 exclusive = true
 dialog_hide_on_ok = false
@@ -116,6 +117,7 @@ visible = false
 autowrap_mode = 3
 
 [node name="ConfirmSingleDay" type="ConfirmationDialog" parent="."]
+transparent_bg = true
 title = "Change date range?"
 dialog_text = "Changing to a single-day event will set the end date to the start date."
 ok_button_text = "Use start date"

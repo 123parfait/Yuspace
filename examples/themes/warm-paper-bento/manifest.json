@@ -1,0 +1,9 @@
+{
+  "id": "warm-paper-bento",
+  "name": "Warm Paper Bento",
+  "author": "YUSPACE",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "min_app_version": "0.1.0",
+  "description": "Ivory paper with powder-blue clock and lavender calendar."
+}

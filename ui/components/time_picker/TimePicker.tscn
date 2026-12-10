@@ -26,6 +26,7 @@ anchor_bottom = 1.0
 focus_mode = 0
 
 [node name="Panel" type="PopupPanel" parent="."]
+transparent_bg = true
 theme = ExtResource("2")
 
 [node name="Content" type="VBoxContainer" parent="Panel"]

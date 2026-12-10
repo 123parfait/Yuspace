@@ -2,7 +2,6 @@ extends Control
 
 const GRID_SPACING := 32.0
 const GRID_ORIGIN := Vector2.ZERO
-const GRID_COLOR := Color(0.7, 0.8, 0.9, 0.08)
 const MAGNET_RADIUS := 8.0
 const WIDGET_GAP := 12.0
 var widget_snapping := true
@@ -10,6 +9,7 @@ var guides: Array[Line2D] = []
 
 
 func _ready() -> void:
+	ThemeManager.theme_changed.connect(queue_redraw)
 	for axis in 2:
 		var line := Line2D.new()
 		line.width = 1
@@ -71,13 +71,15 @@ func resolve_axis(frame: Control, axis: int, value: float, lower: float, upper: 
 
 
 func _draw() -> void:
+	var grid_color := ThemeManager.readable_color(Color(ThemeManager.values.colors.text), Color(ThemeManager.values.colors.app_background))
+	grid_color.a = 0.12
 	var x := GRID_ORIGIN.x
 	while x < size.x:
-		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID_COLOR)
+		draw_line(Vector2(x, 0), Vector2(x, size.y), grid_color)
 		x += GRID_SPACING
 	var y := GRID_ORIGIN.y
 	while y < size.y:
-		draw_line(Vector2(0, y), Vector2(size.x, y), GRID_COLOR)
+		draw_line(Vector2(0, y), Vector2(size.x, y), grid_color)
 		y += GRID_SPACING
 
 

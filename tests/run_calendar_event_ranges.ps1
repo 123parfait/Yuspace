@@ -63,6 +63,62 @@ try {
     if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS widget library search")) {
         throw "Widget library test failed."
     }
+    $env:APPDATA = Join-Path $stage "light-theme-data"
+    New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+    $ErrorActionPreference = "Continue"
+    $output = & $Godot --headless --path $stage --script res://tests/theme_light_coverage.gd --quit-after 1500 2>&1
+    $ErrorActionPreference = "Stop"
+    $log = $output -join [Environment]::NewLine
+    Write-Output $log
+    if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS light theme contrast")) {
+        throw "Light theme test failed."
+    }
+    $env:APPDATA = Join-Path $stage "countdown-data"
+    New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+    foreach ($phase in "exercise", "restart") {
+        $ErrorActionPreference = "Continue"
+        $output = & $Godot --headless --path $stage --script res://tests/countdown.gd --quit-after 1500 -- $phase 2>&1
+        $ErrorActionPreference = "Stop"
+        $log = $output -join [Environment]::NewLine
+        Write-Output $log
+        if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS countdown: $phase")) {
+            throw "Countdown test failed in phase $phase."
+        }
+    }
+    $env:APPDATA = Join-Path $stage "widget-settings-tabs-data"
+    New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+    $ErrorActionPreference = "Continue"
+    $output = & $Godot --headless --path $stage --script res://tests/widget_settings_tabs.gd --quit-after 1500 2>&1
+    $ErrorActionPreference = "Stop"
+    $log = $output -join [Environment]::NewLine
+    Write-Output $log
+    if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS widget settings tabs")) {
+        throw "Widget settings tabs test failed."
+    }
+    $env:APPDATA = Join-Path $stage "quick-notes-data"
+    New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+    foreach ($phase in "exercise", "restart") {
+        $ErrorActionPreference = "Continue"
+        $output = & $Godot --headless --path $stage --script res://tests/quick_notes.gd --quit-after 1500 -- $phase 2>&1
+        $ErrorActionPreference = "Stop"
+        $log = $output -join [Environment]::NewLine
+        Write-Output $log
+        if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS quick notes: $phase")) {
+            throw "Quick Notes test failed in phase $phase."
+        }
+    }
+    $env:APPDATA = Join-Path $stage "smart-notes-data"
+    New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+    foreach ($phase in "exercise", "restart") {
+        $ErrorActionPreference = "Continue"
+        $output = & $Godot --headless --path $stage --script res://tests/smart_notes.gd --quit-after 1500 -- $phase 2>&1
+        $ErrorActionPreference = "Stop"
+        $log = $output -join [Environment]::NewLine
+        Write-Output $log
+        if ($LASTEXITCODE -ne 0 -or $log -match "(SCRIPT ERROR|ERROR:)" -or !$log.Contains("PASS smart notes: $phase")) {
+            throw "Smart Notes test failed in phase $phase."
+        }
+    }
     $env:APPDATA = Join-Path $stage "community-data"
     New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
     foreach ($phase in "exercise", "restart") {

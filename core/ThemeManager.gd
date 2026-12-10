@@ -3,6 +3,7 @@ extends Node
 signal theme_changed
 
 const BASE_THEME = preload("res://assets/themes/DesktopTheme.tres")
+const PICKER_THEME = preload("res://assets/themes/PickerPopupTheme.tres")
 const DEFAULT_PATH := "res://assets/themes/default_theme.json"
 const THEMES_PATH := "user://themes"
 const MAX_FILE_SIZE := 65536
@@ -14,6 +15,7 @@ var values: Dictionary
 var current_theme: Theme
 var current_id := "builtin"
 var widget_color_overridden := false
+var theme_overrides: Dictionary = {}
 var settings: Dictionary = {}
 var settings_error := ""
 
@@ -21,7 +23,46 @@ func widget_appearance(type_id: String) -> Dictionary:
 	var appearance: Dictionary = values.widget.duplicate()
 	if not widget_color_overridden:
 		appearance.color = defaults.builtin_widget_colors.get(type_id, appearance.color)
+	appearance["text"] = values.colors.text
+	appearance["secondary_text"] = values.colors.secondary_text
+	appearance["accent"] = values.colors.accent
+	if current_id == "builtin":
+		appearance.merge(defaults.get("builtin_widget_appearances", {}).get(type_id, {}), true)
+	for key in ["text", "secondary_text", "accent"]:
+		if theme_overrides.get("widget", {}).has(key):
+			appearance[key] = theme_overrides.widget[key]
+	appearance.merge(theme_overrides.get("widgets", {}).get(type_id, {}), true)
 	return appearance
+
+
+func contrast_ratio(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()
+	var y := b.srgb_to_linear().get_luminance()
+	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
+
+
+func readable_color(preferred: Color, background: Color, minimum := 4.5) -> Color:
+	if contrast_ratio(preferred, background) >= minimum:
+		return preferred
+	var dark := Color("#17232c")
+	var light := Color("#f6f7f9")
+	return dark if contrast_ratio(dark, background) >= contrast_ratio(light, background) else light
+
+
+func picker_theme() -> Theme:
+	var result := current_theme.duplicate() as Theme
+	for type in PICKER_THEME.get_type_list():
+		for state in PICKER_THEME.get_stylebox_list(type):
+			var style := PICKER_THEME.get_stylebox(state, type).duplicate() as StyleBoxFlat
+			var key := "dialog_surface" if type == "PopupPanel" else "input_surface"
+			if state == "hover":
+				style.bg_color = Color(values.controls.hover)
+			elif state in ["pressed", "hover_pressed"]:
+				style.bg_color = Color(values.controls.pressed)
+			else:
+				style.bg_color = Color(values.colors[key])
+			result.set_stylebox(state, type, style)
+	return result
 
 
 func _ready() -> void:
@@ -36,6 +77,7 @@ func apply_builtin() -> void:
 	current_theme = BASE_THEME
 	current_id = "builtin"
 	widget_color_overridden = false
+	theme_overrides = {}
 	theme_changed.emit()
 
 
@@ -56,11 +98,13 @@ func apply_theme(id: String) -> bool:
 		return false
 	var merged := defaults.duplicate(true)
 	for section in data:
-		merged[section].merge(data[section], true)
+		if section != "widgets":
+			merged[section].merge(data[section], true)
 	values = merged
 	current_theme = _build_theme(merged, data)
 	current_id = id
 	widget_color_overridden = data.get("widget", {}).has("color")
+	theme_overrides = data.duplicate(true)
 	theme_changed.emit()
 	return true
 
@@ -93,7 +137,8 @@ func inspect_theme(path: String, expected_id := "") -> Dictionary:
 		return {"error": "Invalid theme.json or unsupported field."}
 	var merged := defaults.duplicate(true)
 	for section in data:
-		merged[section].merge(data[section], true)
+		if section != "widgets":
+			merged[section].merge(data[section], true)
 	return {"id": id, "manifest": manifest, "values": merged, "overrides": data}
 
 
@@ -146,6 +191,7 @@ func select_theme(id: String) -> String:
 		current_theme = _build_theme(entry.values, entry.overrides)
 		current_id = id
 		widget_color_overridden = entry.overrides.get("widget", {}).has("color")
+		theme_overrides = entry.overrides.duplicate(true)
 		theme_changed.emit()
 	return ""
 
@@ -240,7 +286,18 @@ func _valid_values(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	for section in data:
-		if section == "builtin_widget_colors" or not defaults.has(section) or not data[section] is Dictionary:
+		if section == "widgets":
+			if not data[section] is Dictionary or data[section].size() > 128:
+				return false
+			for id in data[section]:
+				if not id is String or not _safe_id(id) or not _valid_widget_values(data[section][id]):
+					return false
+			continue
+		if section == "widget":
+			if not _valid_widget_values(data[section]):
+				return false
+			continue
+		if section in ["builtin_widget_colors", "builtin_widget_appearances"] or not defaults.has(section) or not data[section] is Dictionary:
 			return false
 		for key in data[section]:
 			if not defaults[section].has(key):
@@ -256,6 +313,25 @@ func _valid_values(data: Variant) -> bool:
 				var maximum := 1.0 if key == "opacity" else (48.0 if section == "font_sizes" else (30.0 if section == "radii" or key == "radius" else 48.0))
 				if value < minimum or value > maximum or (key != "opacity" and value != floor(value)):
 					return false
+	return true
+
+
+func _valid_widget_values(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key in data:
+		var value = data[key]
+		if key in ["color", "text", "secondary_text", "accent"]:
+			if not value is String or value.length() != 7 or not value.begins_with("#") or not Color.html_is_valid(value):
+				return false
+		elif key == "opacity":
+			if not (value is int or value is float) or not is_finite(value) or value < 0.2 or value > 1.0:
+				return false
+		elif key == "radius":
+			if not (value is int or value is float) or not is_finite(value) or value < 0 or value > 30 or value != floor(value):
+				return false
+		else:
+			return false
 	return true
 
 
@@ -313,4 +389,51 @@ func _build_theme(config: Dictionary, overrides: Dictionary) -> Theme:
 				key = "accent"
 			if (name.begins_with("font_") or name == "title_color" or name == "caret_color") and overrides.get("colors", {}).has(key):
 				result.set_color(name, type, Color(config.colors[key]))
+	# Cover native controls that have no explicit entries in the base theme.
+	var input := Color(config.colors.input_surface)
+	var text := Color(config.colors.text)
+	var accent := Color(config.colors.accent)
+	var list_panel: StyleBoxFlat = BASE_THEME.get_stylebox("normal", "LineEdit").duplicate()
+	list_panel.bg_color = input
+	list_panel.border_color = Color(config.colors.border)
+	result.set_stylebox("panel", "ItemList", list_panel)
+	var selected := list_panel.duplicate() as StyleBoxFlat
+	selected.bg_color = Color(config.controls.pressed)
+	result.set_stylebox("selected", "ItemList", selected)
+	result.set_stylebox("selected_focus", "ItemList", selected)
+	result.set_color("font_color", "ItemList", readable_color(text, input))
+	result.set_color("font_selected_color", "ItemList", readable_color(text, selected.bg_color))
+	result.set_color("font_hovered_color", "ItemList", readable_color(text, input))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var style := result.get_stylebox(state, "PrimaryButton") as StyleBoxFlat
+		if style == null:
+			continue
+		var copy := style.duplicate() as StyleBoxFlat
+		if state == "disabled":
+			copy.bg_color = Color(config.controls.disabled)
+		else:
+			copy.bg_color = accent if state == "normal" else (accent.lightened(0.1) if state == "hover" else accent.darkened(0.12))
+		result.set_stylebox(state, "PrimaryButton", copy)
+		var key: String = "font_color" if state == "normal" else "font_" + state + "_color"
+		result.set_color(key, "PrimaryButton", readable_color(text, copy.bg_color))
+	result.set_color("font_focus_color", "PrimaryButton", result.get_color("font_color", "PrimaryButton"))
+	for type in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var button_style := result.get_stylebox(state, type)
+			if button_style is StyleBoxFlat:
+				var font_key: String = "font_color" if state == "normal" else "font_" + state + "_color"
+				result.set_color(font_key, type, readable_color(text, button_style.bg_color))
+		result.set_color("font_focus_color", type, result.get_color("font_color", type))
+	result.set_color("font_color", "PopupMenu", text)
+	result.set_color("font_hover_color", "PopupMenu", readable_color(text, Color(config.controls.hover)))
+	result.set_color("title_outline_modulate", "Window", Color(config.colors.dialog_surface))
+	# Godot's embedded close icon is otherwise inherited from the dark default theme.
+	var icon := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	icon.fill(Color.TRANSPARENT)
+	for i in range(4, 12):
+		icon.set_pixel(i, i, text)
+		icon.set_pixel(15 - i, i, text)
+	var texture := ImageTexture.create_from_image(icon)
+	result.set_icon("close", "Window", texture)
+	result.set_icon("close_pressed", "Window", texture)
 	return result

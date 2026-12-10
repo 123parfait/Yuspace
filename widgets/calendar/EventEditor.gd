@@ -26,8 +26,6 @@ var initializing := false
 func _ready() -> void:
 	get_ok_button().theme_type_variation = &"PrimaryButton"
 	get_cancel_button().theme_type_variation = &"SecondaryButton"
-	ThemeManager.theme_changed.connect(_queue_primary_colors)
-	_queue_primary_colors()
 	all_day.toggled.connect(_show_time_fields)
 	multi_day.toggled.connect(_multi_day_changed)
 	more.toggled.connect(_show_advanced)
@@ -39,27 +37,6 @@ func _ready() -> void:
 	canceled.connect(hide)
 	close_requested.connect(hide)
 	confirm_single.confirmed.connect(_confirm_single_day)
-
-
-func _queue_primary_colors() -> void:
-	_update_primary_colors.call_deferred()
-
-
-func _update_primary_colors() -> void:
-	var button := get_ok_button()
-	var dark := Color(ThemeManager.values.colors.app_background)
-	var light := Color(ThemeManager.values.colors.text)
-	for state in ["normal", "hover", "pressed"]:
-		var style := button.get_theme_stylebox(state)
-		if not style is StyleBoxFlat:
-			continue
-		var background: float = style.bg_color.srgb_to_linear().get_luminance()
-		var dark_luminance := dark.srgb_to_linear().get_luminance()
-		var light_luminance := light.srgb_to_linear().get_luminance()
-		var dark_contrast := (maxf(background, dark_luminance) + 0.05) / (minf(background, dark_luminance) + 0.05)
-		var light_contrast := (maxf(background, light_luminance) + 0.05) / (minf(background, light_luminance) + 0.05)
-		var key: String = "font_color" if state == "normal" else "font_" + state + "_color"
-		button.add_theme_color_override(key, dark if dark_contrast >= light_contrast else light)
 
 
 func open_for(day: int) -> void:

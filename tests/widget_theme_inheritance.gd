@@ -65,6 +65,17 @@ func open_settings(main, id: int) -> void:
 			main.targets.select(i)
 	await click(main.tools_bar.get_node("Settings"))
 	assert(main.settings_dialog.visible)
+	var bar: TabBar = main.settings_dialog.tabs.get_tab_bar()
+	var point := bar.get_global_transform_with_canvas() * bar.get_tab_rect(1).get_center()
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.global_position = point
+		event.pressed = down
+		bar.get_viewport().push_input(event, true)
+	await settle()
+	assert(main.settings_dialog.tabs.current_tab == 1)
 
 
 func run() -> void:
@@ -123,7 +134,7 @@ func run() -> void:
 	await click(main.edit_button)
 	await open_settings(main, 3)
 	var dialog = main.settings_dialog
-	var mode: OptionButton = dialog.sections.get_node("AppearanceMode")
+	var mode: OptionButton = dialog.appearance_sections.get_node("AppearanceMode")
 	assert(mode.selected == 1)
 	await click(mode)
 	key(KEY_UP)
@@ -138,12 +149,12 @@ func run() -> void:
 	await click(dialog.get_ok_button())
 	assert(first.widget_settings.appearance.is_empty())
 	await open_settings(main, 1)
-	await click(dialog.sections.get_node("ColorPresets").get_child(1))
+	await click(dialog.appearance_sections.get_node("ColorPresets").get_child(1))
 	assert(dialog.draft.appearance == {"color": "#3f4c43"})
 	await click(dialog.get_cancel_button())
 	assert(first.widget_settings.appearance.is_empty() and style(first).bg_color == Color("#304d60"))
 	await open_settings(main, 1)
-	await click(dialog.sections.get_node("ColorPresets").get_child(1))
+	await click(dialog.appearance_sections.get_node("ColorPresets").get_child(1))
 	await click(dialog.get_ok_button())
 	assert(first.widget_settings.appearance == {"color": "#3f4c43"})
 	var calendar_view = calendar.content.get_child(0)
@@ -167,16 +178,16 @@ func run() -> void:
 	assert(style(calendar).bg_color.is_equal_approx(Color("#303f4f", 0.6)) and style(calendar).corner_radius_top_left == 12)
 	assert(calendar_view.displayed_year == 2028 and calendar_view.displayed_month == 2 and calendar_view.selected_day == selected_day)
 	await open_settings(main, 1)
-	await click(dialog.sections.get_node("ResetAppearance"))
+	await click(dialog.appearance_sections.get_node("ResetAppearance"))
 	assert(dialog.draft.appearance.is_empty() and style(first).bg_color.is_equal_approx(Color("#36505a", 0.7)))
 	await click(dialog.get_cancel_button())
 	assert(first.widget_settings.appearance == {"color": "#3f4c43"} and style(first).bg_color.is_equal_approx(Color("#3f4c43", 0.7)))
 	await open_settings(main, 1)
-	await click(dialog.sections.find_child("Reset_color", true, false))
+	await click(dialog.appearance_sections.find_child("Reset_color", true, false))
 	await click(dialog.get_ok_button())
 	assert(first.widget_settings.appearance.is_empty() and style(first).bg_color.is_equal_approx(Color("#36505a", 0.7)))
 	await open_settings(main, 1)
-	await click(dialog.sections.get_node("ColorPresets").get_child(1))
+	await click(dialog.appearance_sections.get_node("ColorPresets").get_child(1))
 	await click(dialog.get_ok_button())
 	assert([first.position, first.size, second.position, second.size, calendar.position, calendar.size] == geometry)
 	assert(FileAccess.get_file_as_string("user://calendar_events.json") == events)

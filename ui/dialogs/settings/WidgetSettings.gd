@@ -3,6 +3,7 @@ extends ConfirmationDialog
 signal settings_applied
 
 const PRESETS := ["#303f4f", "#3f4c43", "#514550", "#58483e"]
+const DATE_PICKER = preload("res://ui/components/date_picker/DatePicker.tscn")
 
 var target: Control
 var original: Dictionary
@@ -11,10 +12,14 @@ var rebuilding := false
 var color_picker: ColorPickerButton
 var custom_mode := false
 
-@onready var sections: VBoxContainer = $Scroll/Sections
+@onready var sections: VBoxContainer = $Tabs/Content/Sections
+@onready var appearance_sections: VBoxContainer = $Tabs/Appearance/Sections
+@onready var tabs: TabContainer = $Tabs
 
 
 func _ready() -> void:
+	ThemeManager.theme_changed.connect(_queue_tab_style)
+	_queue_tab_style()
 	get_ok_button().theme_type_variation = &"PrimaryButton"
 	get_ok_button().text = "Apply"
 	get_cancel_button().text = "Cancel"
@@ -26,13 +31,43 @@ func _ready() -> void:
 	visibility_changed.connect(_visibility_changed)
 
 
+func _queue_tab_style() -> void:
+	_apply_tab_style.call_deferred()
+
+
+func _apply_tab_style() -> void:
+	var bar := tabs.get_tab_bar()
+	tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	for pair in [["tab_selected", "pressed"], ["tab_unselected", "normal"], ["tab_hovered", "hover"], ["tab_disabled", "disabled"], ["tab_focus", "focus"]]:
+		var style := get_theme_stylebox(pair[1], "Button")
+		bar.add_theme_stylebox_override(pair[0], style)
+		tabs.add_theme_stylebox_override(pair[0], style)
+	for pair in [["font_selected_color", "font_pressed_color"], ["font_unselected_color", "font_color"], ["font_hovered_color", "font_hover_color"], ["font_disabled_color", "font_disabled_color"]]:
+		var color := get_theme_color(pair[1], "Button")
+		bar.add_theme_color_override(pair[0], color)
+		tabs.add_theme_color_override(pair[0], color)
+
+
 func open_for(frame: Control) -> void:
 	target = frame
 	original = frame.widget_settings.duplicate(true)
 	draft = _with_defaults(original)
 	custom_mode = not draft.appearance.is_empty()
+	tabs.current_tab = 0
 	_rebuild()
-	popup_centered(Vector2i(520, 620))
+	_apply_tab_style()
+	var available := Vector2i(get_parent().get_viewport_rect().size)
+	var wanted := Vector2i(mini(520, maxi(360, available.x - 24)), mini(620, maxi(240, available.y - 48)))
+	min_size = wanted
+	popup_centered(wanted)
+	_finish_open.call_deferred(wanted)
+
+
+func _finish_open(wanted: Vector2i) -> void:
+	await get_tree().process_frame
+	if visible:
+		size = wanted
+		min_size = Vector2i(360, 240)
 
 
 func _with_defaults(settings: Dictionary) -> Dictionary:
@@ -48,26 +83,26 @@ func _with_defaults(settings: Dictionary) -> Dictionary:
 
 func _rebuild() -> void:
 	rebuilding = true
-	for child in sections.get_children():
-		sections.remove_child(child)
-		child.queue_free()
-	_add_heading("Appearance")
+	for group in [sections, appearance_sections]:
+		for child in group.get_children():
+			group.remove_child(child)
+			child.queue_free()
 	var mode := OptionButton.new()
 	mode.name = "AppearanceMode"
 	mode.add_item("Follow theme")
 	mode.add_item("Custom appearance")
 	mode.select(1 if custom_mode else 0)
 	mode.item_selected.connect(_appearance_mode_changed)
-	sections.add_child(mode)
+	appearance_sections.add_child(mode)
 	var reset := Button.new()
 	reset.name = "ResetAppearance"
 	reset.text = "Reset to theme"
 	reset.pressed.connect(_reset_appearance)
-	sections.add_child(reset)
+	appearance_sections.add_child(reset)
 	var appearance: Dictionary = target.default_settings().appearance
 	appearance.merge(draft.appearance, true)
 	var color_row := HBoxContainer.new()
-	sections.add_child(color_row)
+	appearance_sections.add_child(color_row)
 	var color_label := Label.new()
 	color_label.text = "Background color"
 	color_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -82,7 +117,7 @@ func _rebuild() -> void:
 	var presets := HBoxContainer.new()
 	presets.name = "ColorPresets"
 	presets.add_theme_constant_override("separation", 8)
-	sections.add_child(presets)
+	appearance_sections.add_child(presets)
 	for hex in PRESETS:
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(36, 28)
@@ -97,7 +132,6 @@ func _rebuild() -> void:
 		presets.add_child(button)
 	_number_field("Opacity (%)", "appearance", "opacity", 20, 100, float(appearance.opacity) * 100.0)
 	_number_field("Corner radius (px)", "appearance", "radius", 0, 30, float(appearance.radius))
-	_add_heading("Content")
 	var widget = target.content.get_child(0) if target.content.get_child_count() > 0 else null
 	if widget != null and widget.has_method("content_settings_fields"):
 		for field in widget.content_settings_fields():
@@ -109,20 +143,82 @@ func _rebuild() -> void:
 				sections.add_child(check)
 			elif field.type == "number":
 				_number_field(field.label, "content", field.key, field.min, field.max, draft.content.get(field.key, field.min))
+			elif field.type in ["text", "date", "choice"]:
+				_content_field(field)
+	if sections.get_child_count() == 0:
+		var empty := Label.new()
+		empty.text = "No content settings for this widget."
+		empty.theme_type_variation = &"MutedLabel"
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sections.add_child(empty)
+	var error := Label.new()
+	error.name = "ContentError"
+	error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sections.add_child(error)
 	rebuilding = false
+	_update_content_error()
 
 
-func _add_heading(text: String) -> void:
+func _content_field(field: Dictionary) -> void:
+	var group := VBoxContainer.new()
+	group.name = "content_" + field.key
+	sections.add_child(group)
 	var label := Label.new()
-	label.text = text
-	label.theme_type_variation = &"AppTitle"
-	sections.add_child(label)
+	label.text = field.label
+	group.add_child(label)
+	var value: String = str(draft.content.get(field.key, ""))
+	if field.type == "text":
+		var input := LineEdit.new()
+		input.name = "LineEdit"
+		input.text = value
+		input.text_changed.connect(_content_text_changed.bind(field.key))
+		group.add_child(input)
+	elif field.type == "date":
+		var picker = DATE_PICKER.instantiate()
+		picker.name = "DatePicker"
+		group.add_child(picker)
+		if not picker.set_date(value):
+			picker.field.text = value
+		picker.field.text_changed.connect(_content_text_changed.bind(field.key))
+		picker.date_changed.connect(_content_text_changed.bind(field.key))
+	else:
+		var choices := OptionButton.new()
+		choices.name = "OptionButton"
+		group.add_child(choices)
+		for title in field.choices:
+			choices.add_item(title)
+			choices.set_item_metadata(choices.item_count - 1, field.choices[title])
+			if field.choices[title] == value:
+				choices.select(choices.item_count - 1)
+		choices.item_selected.connect(func(index): _content_text_changed(choices.get_item_metadata(index), field.key))
+
+
+func _content_text_changed(value: String, key: String) -> void:
+	draft.content[key] = value
+	_update_content_error()
+	_preview()
+
+
+func _content_error() -> String:
+	if not is_instance_valid(target) or target.content.get_child_count() == 0:
+		return ""
+	var widget = target.content.get_child(0)
+	if widget.has_method("validate_content_settings"):
+		return widget.validate_content_settings(draft.content)
+	return ""
+
+
+func _update_content_error() -> void:
+	var label := sections.get_node_or_null("ContentError") as Label
+	if label:
+		label.text = _content_error()
+		label.visible = not label.text.is_empty()
 
 
 func _number_field(label_text: String, section: String, key: String, minimum: float, maximum: float, value: float) -> void:
 	var row := HBoxContainer.new()
 	row.name = section + "_" + key
-	sections.add_child(row)
+	(appearance_sections if section == "appearance" else sections).add_child(row)
 	var label := Label.new()
 	label.text = label_text
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -172,10 +268,10 @@ func _reset_property(key: String) -> void:
 
 
 func _sync_appearance_controls() -> void:
-	var mode := sections.get_node("AppearanceMode") as OptionButton
+	var mode := appearance_sections.get_node("AppearanceMode") as OptionButton
 	mode.select(1 if custom_mode else 0)
 	for key in ["color", "opacity", "radius"]:
-		var button := sections.find_child("Reset_" + key, true, false) as Button
+		var button := appearance_sections.find_child("Reset_" + key, true, false) as Button
 		button.disabled = not draft.appearance.has(key)
 		button.text = "Reset" if button.disabled == false else "Following"
 
@@ -213,13 +309,19 @@ func _preview() -> void:
 
 func _custom_action(action: StringName) -> void:
 	if action == &"defaults" and is_instance_valid(target):
-		draft = {"appearance": {}, "content": target.default_settings().content}
+		draft["appearance"] = {}
+		draft["content"] = target.default_settings().content
 		custom_mode = false
 		_preview()
 		_rebuild()
 
 
 func _apply() -> void:
+	if not _content_error().is_empty():
+		tabs.current_tab = 0
+		_update_content_error()
+		$Tabs/Content.ensure_control_visible(sections.get_node("ContentError"))
+		return
 	if is_instance_valid(target):
 		target.widget_settings = draft.duplicate(true)
 		target.apply_settings(target.widget_settings)

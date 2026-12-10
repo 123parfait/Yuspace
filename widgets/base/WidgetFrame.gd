@@ -48,19 +48,34 @@ func apply_settings(settings: Dictionary) -> void:
 	var radius = appearance.get("radius", 12)
 	color.a = clampf(float(opacity), 0.2, 1.0) if opacity is int or opacity is float else 1.0
 	var corner := clampi(int(radius), 0, 30) if radius is int or radius is float else 12
+	var composite := Color(ThemeManager.values.colors.app_background).lerp(Color(color.r, color.g, color.b), color.a)
+	var foreground := ThemeManager.readable_color(Color(appearance.text), composite)
+	var secondary := ThemeManager.readable_color(Color(appearance.secondary_text), composite)
+	var accent := ThemeManager.readable_color(Color(appearance.accent), composite, 3.0)
+	var local_theme: Theme = ThemeManager.current_theme.duplicate()
+	local_theme.set_color("font_color", "Label", foreground)
+	local_theme.set_color("font_color", "MutedLabel", secondary)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		local_theme.set_color(state, "Button", foreground)
 	var style := background.get_theme_stylebox("panel") as StyleBoxFlat
 	style.bg_color = color
 	style.set_corner_radius_all(corner)
 	if content.get_child_count() > 0:
 		var widget = content.get_child(0)
+		if widget.has_node("Margin"):
+			widget.get_node("Margin").theme = local_theme
 		if widget is PanelContainer and not widget.get_theme_stylebox("panel") is StyleBoxEmpty:
 			widget.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		if widget.has_method("apply_content_settings"):
 			widget.apply_content_settings(settings.get("content", {}) if settings.get("content", {}) is Dictionary else {})
+		if widget.has_method("apply_widget_appearance"):
+			widget.apply_widget_appearance(foreground, secondary, accent, composite)
 
 
 func set_editing(enabled: bool) -> void:
 	editing = enabled
+	if content.get_child_count() > 0 and content.get_child(0).has_method("set_layout_editing"):
+		content.get_child(0).set_layout_editing(enabled)
 	dragging = false
 	resizing = false
 	edit_overlay.visible = enabled

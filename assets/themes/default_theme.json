@@ -13,5 +13,6 @@
   "spacing": {"dialog_padding": 24},
   "controls": {"hover": "#384656", "pressed": "#273f55", "disabled": "#252d36"},
   "widget": {"color": "#304d60", "opacity": 1.0, "radius": 16},
-  "builtin_widget_colors": {"date_time": "#304d60", "calendar": "#45485f"}
+  "builtin_widget_colors": {"date_time": "#304d60", "calendar": "#45485f", "countdown": "#435a4c", "quick_notes": "#665744", "smart_notes": "#45485f"},
+  "builtin_widget_appearances": {"countdown": {"text": "#f0f4ef", "secondary_text": "#c3d4c6", "accent": "#a6c3a7"}, "quick_notes": {"text": "#f2e9db", "secondary_text": "#cdbda6", "accent": "#c5ab83"}, "smart_notes": {"text": "#f2f3f5", "secondary_text": "#c4ced9", "accent": "#b7a9cf"}}
 }

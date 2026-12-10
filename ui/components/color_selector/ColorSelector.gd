@@ -17,7 +17,7 @@ class Swatch extends BaseButton:
 			var check := PackedVector2Array([center + Vector2(-6, 0), center + Vector2(-2, 4), center + Vector2(6, -4)])
 			draw_polyline(check, ink, 2.5, true)
 		if has_focus() or is_hovered():
-			var ring := Color("#c6e3ff") if has_focus() else Color("#869bad")
+			var ring := ThemeManager.readable_color(Color(ThemeManager.values.colors.accent if has_focus() else ThemeManager.values.colors.secondary_text), Color(ThemeManager.values.colors.dialog_surface), 3.0)
 			draw_arc(center, 15.5, 0, TAU, 48, ring, 1.5, true)
 
 

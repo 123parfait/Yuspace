@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://widgets/calendar/EventDetails.gd" id="1"]
 
 [node name="EventDetails" type="AcceptDialog"]
+transparent_bg = true
 title = "Event Details"
 exclusive = true
 ok_button_text = "Close"
@@ -33,6 +34,7 @@ wrap_mode = 1
 placeholder_text = "No description"
 
 [node name="ConfirmDelete" type="ConfirmationDialog" parent="."]
+transparent_bg = true
 title = "Delete Event"
 exclusive = true
 dialog_hide_on_ok = false

@@ -8,6 +8,7 @@ var editing := false
 var next_instance_id := 1
 var restoring := true
 var layout_manager = LAYOUT_MANAGER.new()
+var pending_note_removal: Control
 
 @onready var workspace: Control = $MainLayout/WidgetWorkspace
 @onready var empty_state: Control = $MainLayout/WidgetWorkspace/EmptyState
@@ -28,6 +29,7 @@ var layout_manager = LAYOUT_MANAGER.new()
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	get_window().title = "YUSPACE"
 	ThemeManager.theme_changed.connect(_apply_theme)
 	_apply_theme()
@@ -43,6 +45,7 @@ func _ready() -> void:
 	align_button.pressed.connect(_align_all)
 	tools_bar.get_node("Settings").pressed.connect(func(): settings_dialog.open_for(targets.get_selected_metadata()))
 	tools_bar.get_node("Delete").pressed.connect(func(): _remove_widget(targets.get_selected_metadata()))
+	$ConfirmNoteRemoval.confirmed.connect(_confirm_note_removal)
 	_update_workspace()
 	var layout: Dictionary = layout_manager.load_layout()
 	if not layout.is_empty():
@@ -98,6 +101,10 @@ func _create_widget(entry: Dictionary, id: int, placement: Vector2, widget_size:
 	var widget: Control = entry.scene.instantiate()
 	frame.get_node("Content").add_child(widget)
 	widget.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not frame.widget_settings.has("content") and widget.has_method("initial_content_settings"):
+		frame.widget_settings["content"] = widget.initial_content_settings()
+	if widget.has_method("initialize_persistent_state"):
+		widget.initialize_persistent_state(frame.widget_settings)
 	frame.apply_settings(frame.widget_settings)
 	frame.set_editing(editing)
 
@@ -134,6 +141,30 @@ func _find_widget_position(widget_size: Vector2) -> Vector2:
 func _remove_widget(frame: Control) -> void:
 	if not editing or frame.get_parent() != workspace:
 		return
+	var widget = frame.content.get_child(0) if frame.content.get_child_count() > 0 else null
+	if widget != null and widget.has_method("flush_pending"):
+		if not widget.flush_pending():
+			return
+		if widget.has_method("has_note_content") and widget.has_note_content():
+			pending_note_removal = frame
+			$ConfirmNoteRemoval.dialog_text = "Remove this widget? The Markdown note will be kept in user://notes/."
+			$ConfirmNoteRemoval.popup_centered(Vector2i(420, 160))
+			return
+	_remove_widget_now(frame)
+
+
+func _confirm_note_removal() -> void:
+	var frame := pending_note_removal
+	pending_note_removal = null
+	if not is_instance_valid(frame) or frame.get_parent() != workspace or not editing:
+		return
+	var widget = frame.content.get_child(0)
+	if widget.has_method("flush_pending") and not widget.flush_pending():
+		return
+	_remove_widget_now(frame)
+
+
+func _remove_widget_now(frame: Control) -> void:
 	_select_frame(frame)
 	targets.remove_item(targets.selected)
 	if targets.item_count > 0:
@@ -202,7 +233,15 @@ func _set_snap_enabled(enabled: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if not is_node_ready():
+			return
+		for child in workspace.get_children():
+			if child.is_in_group("widgets") and child.content.get_child_count() > 0:
+				var widget = child.content.get_child(0)
+				if widget.has_method("flush_pending") and not widget.flush_pending():
+					return
 		_save_layout()
+		get_tree().quit()
 
 
 func _save_layout() -> void:

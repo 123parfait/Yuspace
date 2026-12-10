@@ -28,3 +28,29 @@ static func is_valid(value: String) -> bool:
 	if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
 		lengths[1] = 29
 	return day <= lengths[month - 1]
+
+
+# Proleptic Gregorian ordinal: a civil date, independent of time zone and DST.
+static func day_number(value: String) -> int:
+	var year := int(value.substr(0, 4))
+	var month := int(value.substr(5, 2))
+	var day := int(value.substr(8, 2))
+	var previous := year - 1
+	var ordinal := previous * 365 + previous / 4 - previous / 100 + previous / 400
+	var lengths := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
+		lengths[1] = 29
+	for i in range(month - 1):
+		ordinal += lengths[i]
+	return ordinal + day
+
+
+static func days_between(from_date: String, to_date: String) -> int:
+	return day_number(to_date) - day_number(from_date)
+
+
+static func add_days(value: String, days: int) -> String:
+	# Time's dictionary conversion treats these values as UTC civil dates; no
+	# local offset or daylight-saving transition enters the calculation.
+	var midnight := Time.get_unix_time_from_datetime_string(value + "T00:00:00")
+	return Time.get_date_string_from_unix_time(midnight + days * DAY)
