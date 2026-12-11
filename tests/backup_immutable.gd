@@ -1,0 +1,26 @@
+extends SceneTree
+const Archive = preload("res://core/BackupZip.gd")
+func _initialize() -> void: call_deferred("run")
+func run() -> void:
+	assert(OS.get_user_data_dir().get_file().begins_with("YuspaceCalendarRangeTest-"))
+	var main = load("res://app/Main.tscn").instantiate()
+	root.add_child(main)
+	for i in 10: await process_frame
+	var manager = main.get_node("BackupDialog").manager
+	var path := ProjectSettings.globalize_path("user://snapshot.zip")
+	var created: Dictionary = manager.export_backup(path, main)
+	assert(not created.has("error"))
+	var immutable := FileAccess.get_file_as_bytes(path)
+	var first: Dictionary = manager.validate_backup_bytes(immutable, main.layout_manager)
+	assert(not first.has("error"))
+	var replacement := FileAccess.open(path, FileAccess.WRITE)
+	replacement.store_string("replaced after capture")
+	replacement.close()
+	assert(manager.validate_backup(path, main.layout_manager).has("error"))
+	var second: Dictionary = manager.validate_backup_bytes(immutable, main.layout_manager)
+	assert(not second.has("error") and first.files == second.files)
+	var stored := "abc".to_utf8_buffer()
+	var decoded := Archive.decode_entry(stored, {"start": 0, "compressed": 3, "size": 3, "method": 0, "crc": 0x352441c2})
+	assert(not decoded.has("error") and decoded.bytes == stored)
+	print("PASS backup immutable snapshot")
+	quit()

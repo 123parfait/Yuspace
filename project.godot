@@ -11,13 +11,18 @@ config_version=5
 [application]
 
 config/name="AI Desktop"
-run/main_scene="res://app/Main.tscn"
+run/main_scene="res://app/Bootstrap.tscn"
 config/features=PackedStringArray("4.3")
 
 [autoload]
 
+RecoveryGate="*res://core/RecoveryGate.gd"
+
 ThemeManager="*res://core/ThemeManager.gd"
 CalendarEvents="*res://widgets/calendar/CalendarEvents.gd"
+TaskStore="*res://core/TaskStore.gd"
+HabitStore="*res://core/HabitStore.gd"
+ShortcutStore="*res://core/ShortcutStore.gd"
 
 [display]
 

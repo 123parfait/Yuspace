@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://wbyimwb7jmvy"]
+[gd_scene load_steps=11 format=3 uid="uid://wbyimwb7jmvy"]
 
 [ext_resource type="Theme" path="res://assets/themes/DesktopTheme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://app/Main.gd" id="2_script"]
@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://ui/dialogs/settings/WidgetSettings.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://ui/dialogs/global_settings/GlobalSettings.tscn" id="6_global"]
 [ext_resource type="Script" path="res://ui/components/ToolbarIcon.gd" id="7_icon"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/data_library/DataLibrary.tscn" id="8_data"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/backup/BackupDialog.tscn" id="9_backup"]
+[ext_resource type="PackedScene" path="res://ui/dialogs/workspaces/WorkspaceManager.tscn" id="10_workspaces"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -23,6 +26,12 @@ script = ExtResource("2_script")
 [node name="WidgetSettings" parent="." instance=ExtResource("5_settings")]
 
 [node name="GlobalSettings" parent="." instance=ExtResource("6_global")]
+
+[node name="DataLibrary" parent="." instance=ExtResource("8_data")]
+
+[node name="BackupDialog" parent="." instance=ExtResource("9_backup")]
+
+[node name="WorkspaceManager" parent="." instance=ExtResource("10_workspaces")]
 
 [node name="ConfirmNoteRemoval" type="ConfirmationDialog" parent="."]
 transparent_bg = true
@@ -73,6 +82,13 @@ text = "YUSPACE"
 [node name="Spacer" type="Control" parent="MainLayout/TopBar/Margin/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="WorkspaceSelector" type="OptionButton" parent="MainLayout/TopBar/Margin/Content"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+tooltip_text = "Switch workspace or manage workspaces"
+clip_text = true
+fit_to_longest_item = false
 
 [node name="AddWidgetButton" type="Button" parent="MainLayout/TopBar/Margin/Content"]
 custom_minimum_size = Vector2(40, 40)

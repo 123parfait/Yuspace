@@ -13,6 +13,9 @@ var _events: Array = []
 
 
 func _ready() -> void:
+	if RecoveryGate.blocked:
+		load_error = "Recovery is required; calendar access is blocked."
+		return
 	if not FileAccess.file_exists(PATH):
 		return
 	var json := JSON.new()

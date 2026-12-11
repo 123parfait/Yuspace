@@ -1,6 +1,7 @@
 extends RefCounted
 
 const JsonFile = preload("res://core/JsonFile.gd")
+const RecoveryAccess = preload("res://core/RecoveryAccess.gd")
 const NOTES_DIR := "user://notes"
 
 
@@ -18,6 +19,7 @@ static func path(id: String) -> String:
 
 
 static func new_id() -> String:
+	if not RecoveryAccess.allowed(): return ""
 	var id := Crypto.new().generate_random_bytes(16).hex_encode()
 	while FileAccess.file_exists(path(id)):
 		id = Crypto.new().generate_random_bytes(16).hex_encode()
@@ -25,6 +27,7 @@ static func new_id() -> String:
 
 
 static func read(id: String) -> Dictionary:
+	if not RecoveryAccess.allowed(): return {"error": "Recovery is required; note access is blocked."}
 	if not valid_id(id):
 		return {"error": "Invalid note ID; original data was preserved."}
 	var file := FileAccess.open(path(id), FileAccess.READ)
@@ -41,6 +44,7 @@ static func read(id: String) -> Dictionary:
 
 
 static func write(id: String, content: String) -> Error:
+	if not RecoveryAccess.allowed(): return ERR_UNAVAILABLE
 	if not valid_id(id):
 		return ERR_INVALID_PARAMETER
 	var error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(NOTES_DIR))

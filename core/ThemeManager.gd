@@ -66,9 +66,12 @@ func picker_theme() -> Theme:
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(THEMES_PATH))
 	defaults = JSON.parse_string(FileAccess.get_file_as_string(DEFAULT_PATH))
 	apply_builtin()
+	if RecoveryGate.blocked:
+		settings_error = "Recovery is required; settings access is blocked."
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(THEMES_PATH))
 	_load_settings()
 
 
@@ -82,6 +85,7 @@ func apply_builtin() -> void:
 
 
 func apply_theme(id: String) -> bool:
+	if RecoveryGate.blocked: return false
 	if id.is_empty() or id.length() > 64:
 		apply_builtin()
 		return false
@@ -110,6 +114,7 @@ func apply_theme(id: String) -> bool:
 
 
 func _load_settings() -> void:
+	if RecoveryGate.blocked: return
 	if not FileAccess.file_exists(SETTINGS_PATH):
 		return
 	var data = _read_json(SETTINGS_PATH)
@@ -124,6 +129,7 @@ func _load_settings() -> void:
 
 
 func inspect_theme(path: String, expected_id := "") -> Dictionary:
+	if RecoveryGate.blocked: return {"error": "Recovery is required."}
 	var manifest = _read_json(path.path_join("manifest.json"))
 	var data = _read_json(path.path_join("theme.json"))
 	if not manifest is Dictionary or not manifest.get("id") is String:
@@ -152,6 +158,7 @@ func _safe_id(id: String) -> bool:
 
 
 func list_themes() -> Array[Dictionary]:
+	if RecoveryGate.blocked: return []
 	var result: Array[Dictionary] = [{"id": "builtin", "manifest": {"name": "YUSPACE Default",
 		"author": "YUSPACE", "version": "0.1.0", "description": "The built-in dark theme."},
 		"values": defaults.duplicate(true)}]
@@ -197,6 +204,7 @@ func select_theme(id: String) -> String:
 
 
 func import_theme(source: String) -> String:
+	if RecoveryGate.blocked: return "Recovery is required."
 	var source_dir := DirAccess.open(source)
 	if source_dir == null:
 		return "Cannot open the selected folder."

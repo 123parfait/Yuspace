@@ -48,7 +48,7 @@ func run() -> void:
 	var previous_layout := FileAccess.file_exists("user://workspace.json")
 	var previous_events := FileAccess.file_exists("user://calendar_events.json")
 	await click(main.add_button)
-	assert(lib.visible and lib.rows.get_child_count() == 5 and lib.rows.columns == 2)
+	assert(lib.visible and lib.rows.get_child_count() == 8 and lib.rows.columns == 2)
 	await click(lib.categories.get_child(2))
 	assert(not lib.rows.get_node("calendar").visible and lib.rows.get_node("countdown").visible)
 	assert(not lib.rows.get_node("countdown/Margin/Content/Add").disabled)

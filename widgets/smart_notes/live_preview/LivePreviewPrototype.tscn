@@ -20,13 +20,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
 
 [node name="Card" type="PanelContainer" parent="Center"]
 custom_minimum_size = Vector2(280, 180)
@@ -52,6 +56,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Live Preview Prototype"
+clip_text = true
 
 [node name="Mode" type="OptionButton" parent="Center/Card/Margin/Content/Header"]
 layout_mode = 2

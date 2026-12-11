@@ -323,7 +323,18 @@ func _apply() -> void:
 		$Tabs/Content.ensure_control_visible(sections.get_node("ContentError"))
 		return
 	if is_instance_valid(target):
+		var widget = target.content.get_child(0) if target.content.get_child_count() > 0 else null
+		if widget != null and widget.has_method("commit_content_settings"):
+			var failure: String = widget.commit_content_settings(draft.content)
+			if not failure.is_empty():
+				tabs.current_tab = 0
+				var label: Label = sections.get_node("ContentError")
+				label.text = failure
+				label.show()
+				return
 		target.widget_settings = draft.duplicate(true)
+		if widget != null and widget.has_method("persisted_content_settings"):
+			target.widget_settings.content = widget.persisted_content_settings(draft.content)
 		target.apply_settings(target.widget_settings)
 		target = null
 		settings_applied.emit()

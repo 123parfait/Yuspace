@@ -22,6 +22,26 @@ func _draw() -> void:
 		draw_string(font, Vector2(14, size.y - 22), "Year progress    68%", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 10, muted)
 		draw_line(Vector2(14, size.y - 10), Vector2(size.x - 14, size.y - 10), muted.darkened(0.45), 4, true)
 		draw_line(Vector2(14, size.y - 10), Vector2(14 + (size.x - 28) * 0.68, size.y - 10), muted, 4, true)
+	elif preview_type == "quick_links":
+		draw_string(font, Vector2(14, 25), "Quick Links", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 15, text)
+		var accent := ThemeManager.readable_color(Color(appearance.accent), background, 3.0)
+		for i in 3:
+			draw_circle(Vector2(32 + i * 48, 62), 16, accent)
+			draw_string(font, Vector2(16 + i * 48, 67), ["W", "R", "N"][i], HORIZONTAL_ALIGNMENT_CENTER, 32, 13, ThemeManager.readable_color(text, accent))
+		draw_string(font, Vector2(14, 105), "Web       Read       News", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 11, muted)
+	elif preview_type == "habit_tracker":
+		draw_string(font, Vector2(14, 25), "Daily habit", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 15, text)
+		draw_string(font, Vector2(14, 48), "6 day streak", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 12, muted)
+		var accent := ThemeManager.readable_color(Color(appearance.accent), background, 3.0)
+		for column in 14:
+			for row in 7:
+				var color := accent if (column * 7 + row) % 5 < 3 else background.lerp(muted, 0.18)
+				draw_rect(Rect2(14 + column * 10, 58 + row * 9, 7, 7), color)
+	elif preview_type == "tasks":
+		draw_string(font, Vector2(14, 25), "Tasks", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 15, text)
+		draw_string(font, Vector2(14, 52), "1 / 3 complete", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 11, muted)
+		draw_string(font, Vector2(14, 78), "☑  Morning walk", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 12, text)
+		draw_string(font, Vector2(14, 101), "☐  Read a chapter", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 12, text)
 	elif preview_type == "smart_notes":
 		draw_string(font, Vector2(14, 25), "Smart Notes", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 14, text)
 		draw_string(font, Vector2(14, 57), "A little knowledge base", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, 16, text)

@@ -1,35 +1,40 @@
 extends AcceptDialog
 
+const DialogLayout = preload("res://ui/dialogs/DialogLayout.gd")
+signal data_library_requested
+signal backup_requested
+
 var entries: Array[Dictionary] = []
-@onready var list: ItemList = $Layout/Content/Themes/List
-@onready var details: VBoxContainer = $Layout/Content/Themes/Details
-@onready var message: Label = $Layout/Content/Message
+var apply_button: Button
+var refresh_button: Button
+@onready var list: ItemList = $Scroll/Layout/Content/Themes/List
+@onready var details: VBoxContainer = $Scroll/Layout/Content/Themes/Details
+@onready var message: Label = $Scroll/Layout/Content/Message
 @onready var chooser: FileDialog = $ImportDialog
 
 
 func _ready() -> void:
+	$Scroll/Layout/Categories/DataLibrary.pressed.connect(func(): hide(); data_library_requested.emit())
+	$Scroll/Layout/Categories/Backup.pressed.connect(func(): hide(); backup_requested.emit())
 	list.item_selected.connect(_select)
-	details.get_node("Apply").pressed.connect(_apply)
-	$Layout/Content/Actions/Refresh.pressed.connect(_refresh)
-	$Layout/Content/Actions/OpenFolder.pressed.connect(_open_folder)
-	$Layout/Content/Actions/Import.pressed.connect(func(): chooser.popup_centered_ratio(0.75))
+	apply_button = add_button("Apply Theme", true, "apply_theme")
+	apply_button.theme_type_variation = &"PrimaryButton"
+	refresh_button = add_button("Refresh", true, "refresh")
+	custom_action.connect(func(action):
+		if action == "apply_theme": _apply()
+		elif action == "refresh": _refresh())
+	$Scroll/Layout/Content/Actions/OpenFolder.pressed.connect(_open_folder)
+	$Scroll/Layout/Content/Actions/Import.pressed.connect(func(): chooser.popup_centered_ratio(0.75))
 	chooser.dir_selected.connect(_import)
 	var desktop := OS.has_feature("windows") or OS.has_feature("macos") or OS.has_feature("linux")
-	$Layout/Content/Actions/OpenFolder.disabled = not desktop
-	$Layout/Content/Actions/Import.disabled = not desktop
+	$Scroll/Layout/Content/Actions/OpenFolder.disabled = not desktop
+	$Scroll/Layout/Content/Actions/Import.disabled = not desktop
 
 
 func open_settings() -> void:
 	message.text = ThemeManager.settings_error
 	_refresh()
-	popup_centered(Vector2i(760, 520))
-	call_deferred("_fit_initial_size")
-
-
-func _fit_initial_size() -> void:
-	await get_tree().process_frame
-	if visible:
-		popup_centered(Vector2i(760, 520))
+	DialogLayout.open(self, Vector2i(760, 520))
 
 
 func _refresh() -> void:
@@ -54,7 +59,7 @@ func _refresh() -> void:
 func _select(index: int) -> void:
 	var entry := entries[index]
 	var valid := not entry.has("error")
-	details.get_node("Apply").disabled = not valid or entry.id == ThemeManager.current_id
+	apply_button.disabled = not valid or entry.id == ThemeManager.current_id
 	details.get_node("Preview").visible = valid
 	if not valid:
 		details.get_node("Name").text = entry.id

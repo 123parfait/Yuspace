@@ -169,7 +169,7 @@ func run() -> void:
 		if global.entries[i].id == "nordic": index = i
 	assert(index >= 0)
 	await list_click(global.list, index)
-	await click(global.details.get_node("Apply"))
+	await click(global.apply_button)
 	await click(global.get_ok_button())
 	assert(manager.current_id == "nordic")
 	assert(style(first).bg_color.is_equal_approx(Color("#3f4c43", 0.7)))

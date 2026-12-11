@@ -1,0 +1,54 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://widgets/quick_links/ShortcutEditor.gd" id="1"]
+
+[node name="ShortcutEditor" type="ConfirmationDialog"]
+transparent_bg = true
+title = "Add website"
+dialog_hide_on_ok = false
+ok_button_text = "Save"
+script = ExtResource("1")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(300, 100)
+horizontal_scroll_mode = 3
+follow_focus = true
+
+[node name="Form" type="VBoxContainer" parent="Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Scroll/Form"]
+text = "Name"
+[node name="Title" type="LineEdit" parent="Scroll/Form"]
+max_length = 200
+placeholder_text = "Website name"
+[node name="TypeLabel" type="Label" parent="Scroll/Form"]
+text = "Shortcut type"
+[node name="Type" type="OptionButton" parent="Scroll/Form"]
+[node name="UrlLabel" type="Label" parent="Scroll/Form"]
+text = "Website URL"
+[node name="URL" type="LineEdit" parent="Scroll/Form"]
+max_length = 2048
+placeholder_text = "https://example.com"
+[node name="Browse" type="Button" parent="Scroll/Form"]
+text = "Choose local target..."
+visible = false
+[node name="StyleLabel" type="Label" parent="Scroll/Form"]
+text = "Icon style"
+[node name="Style" type="OptionButton" parent="Scroll/Form"]
+[node name="Initials" type="LineEdit" parent="Scroll/Form"]
+max_length = 2
+placeholder_text = "One or two initials"
+[node name="Builtin" type="OptionButton" parent="Scroll/Form"]
+[node name="ColorLabel" type="Label" parent="Scroll/Form"]
+text = "Icon color"
+[node name="Color" type="ColorPickerButton" parent="Scroll/Form"]
+custom_minimum_size = Vector2(0, 32)
+edit_alpha = false
+[node name="Error" type="Label" parent="Scroll/Form"]
+visible = false
+autowrap_mode = 3
+
+[node name="TargetPicker" type="FileDialog" parent="."]
+access = 2
+use_native_dialog = true
